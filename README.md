@@ -1,3 +1,9 @@
+
+
+https://github.com/user-attachments/assets/df608762-094e-498c-bb1c-3a70477f1b42
+
+
+
 # Inked v1.0.0 — Novel Writing & Manuscript Studio
 
 **Inked** is a fast, local-first desktop novel writing, structural DOM editing, visual plotting, and book publishing studio built with **Tauri v2 (Rust)**, **React 19**, **TypeScript**, and **Tailwind CSS**.
