@@ -1,0 +1,707 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   INKED SIGNATURE DARK STUDIO DESIGN SYSTEM (Figma Palette)
+   Matte Charcoal (#1c1c1c), Obsidian Chrome (#201f1f), Slate Surface (#323131),
+   Ink Blue Accent (#0a69b8 / #152541 / #38bdf8), Antique Brass Gold (#be994e).
+   Strictly scoped to html:not(.theme-light) so Light Mode stays clean for a
+   dedicated custom light palette, and isolated from [data-paper-sheet="true"].
+   ============================================================================ */
+:root {
+  --ink-canvas: #1c1c1c;
+  --ink-surface: #201f1f;
+  --ink-elevated: #323131;
+  --ink-border: #403e3e;
+  --ink-border-subtle: #2e2d2d;
+  --ink-accent: #0a69b8;
+  --ink-accent-hover: #1078cf;
+  --ink-accent-soft: #152541;
+  --ink-accent-border: #0a68b6;
+  --ink-accent-text: #38bdf8;
+  --ink-gold: #be994e;
+  --ink-gold-border: #62471e;
+}
+
+html:not(.theme-light),
+html:not(.theme-light) body {
+  background-color: var(--ink-canvas);
+  color: #e4e4e7;
+}
+
+/* Matte charcoal studio scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1c1c1c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #383636;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0a69b8;
+}
+
+/* Ink-blue horizontal ribbon & toolbar overflow scrollbar */
+.toolbar-blue-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #0a69b8 #152541;
+}
+
+.toolbar-blue-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.toolbar-blue-scrollbar::-webkit-scrollbar-track {
+  background: #152541;
+  border-radius: 9999px;
+}
+
+.toolbar-blue-scrollbar::-webkit-scrollbar-thumb {
+  background: #0a69b8;
+  border-radius: 9999px;
+  border: 1px solid #0d426e;
+}
+
+.toolbar-blue-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+/* Harmonize Dark Workspace Surfaces with Figma Matte Charcoal (#1c1c1c / #201f1f / #323131) */
+html:not(.theme-light) :is(.bg-zinc-950,
+  .bg-zinc-950\/95,
+  .bg-zinc-950\/90,
+  .bg-zinc-950\/80):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #1c1c1c;
+}
+
+html:not(.theme-light) :is(.bg-zinc-900,
+  .bg-zinc-900\/95,
+  .bg-zinc-900\/90):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #201f1f;
+}
+
+html:not(.theme-light) :is(.bg-zinc-800,
+  .bg-zinc-800\/80,
+  .bg-zinc-800\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #323131;
+}
+
+html:not(.theme-light) :is(.border-zinc-800,
+  .border-zinc-800\/90,
+  .border-zinc-800\/80):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: #333131;
+}
+
+html:not(.theme-light) :is(.border-zinc-700,
+  .border-zinc-700\/80):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: #403e3e;
+}
+
+/* Harmonize Indigo Accents into Signature Ink Blue (#0a69b8 / #152541 / #38bdf8) */
+html:not(.theme-light) .bg-indigo-600:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #0a69b8;
+  box-shadow: inset 0px 2px 4px 0px rgba(0, 0, 0, 0.22);
+}
+
+html:not(.theme-light) .hover\:bg-indigo-500:hover:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #1078cf;
+}
+
+html:not(.theme-light) :is(.bg-indigo-600\/20,
+  .bg-indigo-600\/25,
+  .bg-indigo-600\/30,
+  .bg-indigo-950\/80,
+  .bg-indigo-950\/60,
+  .bg-indigo-950\/40,
+  .bg-indigo-950\/30):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #152541;
+}
+
+html:not(.theme-light) :is(.border-indigo-500,
+  .border-indigo-500\/80,
+  .border-indigo-500\/60,
+  .border-indigo-600):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: #0a68b6;
+}
+
+html:not(.theme-light) :is(.border-indigo-800,
+  .border-indigo-800\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: #0d426e;
+}
+
+html:not(.theme-light) :is(.text-indigo-400,
+  .text-indigo-300):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #38bdf8;
+}
+
+html:not(.theme-light) .text-indigo-200:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #bae6fd;
+}
+
+/* Harmonize Warm Gold Accents with Signature Antique Brass (#be994e / #62471e) */
+html:not(.theme-light) :is(.border-amber-600\/50,
+  .border-amber-500\/50):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: #62471e;
+}
+
+html:not(.theme-light) .text-amber-400:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #d4ae5e;
+}
+
+/* ============================================================================
+   INKED FINALIZED LIGHT MODE (html.theme-light)
+   Inside Workspace: Soft Off-White (#f4f1ea / #f8f6f0 / #fcfbf8)
+   Buttons & Active Controls: Creamish Brown & Light Brown (#ebe4d5 / #c4b281 / #a18151 / #62471e)
+   Physical Manuscript Sheets ([data-paper-sheet="true"]) and the Figma-exact
+   Home Launcher ([data-home-launcher="true"]) remain isolated!
+   ============================================================================ */
+html.theme-light,
+html.theme-light body {
+  background-color: #f4f1ea;
+  color: #3a2d12;
+}
+
+/* Warm off-white & light-brown scrollbars in Light Mode */
+html.theme-light ::-webkit-scrollbar-track {
+  background: #ede9df;
+}
+
+html.theme-light ::-webkit-scrollbar-thumb {
+  background: #cbbba0;
+  border-radius: 3px;
+}
+
+html.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: #a18151;
+}
+
+/* Creamish-brown horizontal ribbon & toolbar scrollbar in Light Mode */
+html.theme-light .toolbar-blue-scrollbar {
+  scrollbar-color: #a18151 #efeae0;
+}
+
+html.theme-light .toolbar-blue-scrollbar::-webkit-scrollbar-track {
+  background: #efeae0;
+}
+
+html.theme-light .toolbar-blue-scrollbar::-webkit-scrollbar-thumb {
+  background: #c4b281;
+  border: 1px solid #a18151;
+}
+
+html.theme-light .toolbar-blue-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #8b7247;
+}
+
+/* 1. Deep Desk / Canvas Backdrops -> Soft Warm Off-White (#f4f1ea) */
+html.theme-light :is(.bg-zinc-950,
+  .bg-zinc-950\/95,
+  .bg-zinc-950\/90,
+  .bg-zinc-950\/80,
+  .bg-zinc-950\/70,
+  .bg-zinc-950\/60,
+  .bg-zinc-950\/50,
+  .bg-\[\#161616\],
+  .bg-\[\#181818\],
+  .bg-\[\#1a1a1a\]):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #f4f1ea;
+}
+
+/* 2. Primary Chrome Panels, Sidebars, Top Bar, Ribbon -> Clean Warm Off-White (#f8f6f0) */
+html.theme-light :is(.bg-zinc-900,
+  .bg-zinc-900\/95,
+  .bg-zinc-900\/90,
+  .bg-zinc-900\/80,
+  .bg-zinc-900\/70,
+  .bg-zinc-900\/60,
+  .bg-zinc-900\/50,
+  .bg-zinc-900\/40,
+  .bg-zinc-900\/30,
+  .bg-\[\#1c1c1c\]):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #f8f6f0;
+}
+
+/* 3. Elevated Cards & Dialog Surfaces -> Bright Ivory Off-White (#fcfbf8) */
+html.theme-light :is(.bg-\[\#201f1f\],
+  .bg-\[\#222222\],
+  .bg-\[\#222226\],
+  .bg-\[\#232323\],
+  .bg-\[\#323131\],
+  .bg-\[\#343437\]):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #fcfbf8;
+}
+
+/* 4. Interactive Controls, Buttons & Secondary Pills -> Creamish Brown / Light Brown */
+html.theme-light :is(.bg-zinc-800,
+  .bg-zinc-800\/90,
+  .bg-zinc-800\/80,
+  .bg-zinc-800\/70,
+  .bg-zinc-800\/50,
+  .bg-zinc-800\/30,
+  .bg-\[\#262626\],
+  .bg-\[\#2e2e2e\]):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #ede6d6;
+}
+
+html.theme-light :is(.bg-zinc-700,
+  .bg-zinc-700\/80,
+  .bg-zinc-700\/50):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #dfd4be;
+}
+
+/* Subtle separator hairlines */
+html.theme-light :is(.w-px, .h-px).bg-zinc-800,
+html.theme-light :is(.w-px, .h-px).bg-zinc-700 {
+  background-color: #d6cab4;
+}
+
+/* Hover States -> Warm Creamish Brown */
+html.theme-light :is(.hover\:bg-zinc-900,
+  .hover\:bg-zinc-900\/30,
+  .hover\:bg-zinc-800,
+  .hover\:bg-zinc-800\/30,
+  .hover\:bg-zinc-800\/50,
+  .hover\:bg-zinc-800\/90,
+  .hover\:bg-\[\#2a2a2a\],
+  .hover\:bg-\[\#2b2b31\],
+  .hover\:bg-\[\#2f2f2f\]):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  background-color: #e4dac5;
+}
+
+html.theme-light :is(.hover\:bg-zinc-700,
+  .hover\:bg-zinc-700\/50,
+  .hover\:bg-zinc-700\/80,
+  .hover\:bg-\[\#323232\],
+  .hover\:bg-\[\#3a3a3a\]):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  background-color: #d7c9ad;
+}
+
+html.theme-light :is(.hover\:bg-indigo-950,
+  .hover\:bg-indigo-950\/60,
+  .hover\:bg-indigo-900,
+  .hover\:bg-indigo-900\/60,
+  .hover\:bg-indigo-900\/80,
+  .hover\:bg-indigo-800,
+  .hover\:bg-indigo-600\/40,
+  .hover\:bg-indigo-600\/50):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  background-color: #dfd2b5;
+}
+
+html.theme-light :is(.hover\:bg-amber-950\/20,
+  .hover\:bg-amber-900,
+  .hover\:bg-amber-900\/60,
+  .hover\:bg-amber-900\/70,
+  .hover\:bg-amber-800,
+  .hover\:bg-amber-600\/30,
+  .hover\:bg-amber-600\/35,
+  .hover\:bg-amber-600\/40):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #f6dfaf;
+}
+
+html.theme-light :is(.hover\:bg-emerald-900,
+  .hover\:bg-emerald-600\/50):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #c2ebd7;
+}
+
+html.theme-light :is(.hover\:bg-rose-950,
+  .hover\:bg-rose-950\/70,
+  .hover\:bg-rose-900,
+  .hover\:bg-rose-900\/60,
+  .hover\:bg-pink-900):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #f8cfd5;
+}
+
+html.theme-light .hover\:bg-purple-900:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #e2d1fb;
+}
+
+html.theme-light .hover\:bg-yellow-900:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #faecc0;
+}
+
+html.theme-light :is(.hover\:bg-blue-900, .hover\:bg-cyan-900, .hover\:bg-teal-900):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #c1eaef;
+}
+
+/* Form Inputs, Selects, and Textareas inside Light Mode Chrome */
+html.theme-light :is(input, select, textarea):not(.bg-transparent):not([data-paper-sheet="true"] *):not([data-home-launcher="true"] *) {
+  background-color: #fcfbf8;
+  color: #3a2d12;
+  border-color: #cbbba0;
+}
+
+html.theme-light option.bg-zinc-900 {
+  background-color: #fcfbf8;
+  color: #3a2d12;
+}
+
+/* Modal Backdrop Overlay -> Soft Warm Umber Scrim */
+html.theme-light :is(.bg-black\/70, .bg-black\/75) {
+  background-color: rgba(71, 53, 4, 0.30);
+}
+
+/* 5. Warm Off-White & Light-Brown Borders */
+html.theme-light :is(.border-zinc-950,
+  .border-zinc-800,
+  .border-zinc-800\/90,
+  .border-zinc-800\/80):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  border-color: #dfd6c5;
+}
+
+html.theme-light :is(.border-zinc-700,
+  .border-zinc-700\/90,
+  .border-zinc-700\/80,
+  .border-zinc-700\/70,
+  .border-zinc-600,
+  .border-stone-400\/40):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  border-color: #cbbba0;
+}
+
+html.theme-light .hover\:border-zinc-700:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  border-color: #a18151;
+}
+
+/* 6. Deep Espresso & Warm Brown Typography */
+html.theme-light :is(.text-zinc-100,
+  .text-zinc-200):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  color: #3a2d12;
+}
+
+/* Map text-white ONLY when element does NOT have a solid dark/vibrant fill */
+html.theme-light .text-white:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-sky-"]):not([class*="bg-[#0d84e8]"]):not([class*="bg-[#1890f5]"]):not([class*="bg-purple-"]) {
+  color: #3a2d12;
+}
+
+html.theme-light .text-zinc-300:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  color: #54411b;
+}
+
+html.theme-light .text-zinc-400:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  color: #6b5428;
+}
+
+html.theme-light :is(.text-zinc-500, .text-zinc-600):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  color: #856f46;
+}
+
+html.theme-light .hover\:text-white:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-rose-600"]):not([class*="bg-[#0d84e8]"]):hover,
+html.theme-light :is(.hover\:text-zinc-100, .hover\:text-zinc-200, .hover\:text-zinc-300):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  color: #120e0b;
+}
+
+/* 7. Creamish Brown & Light Brown Button / Active Accent Palette (Inside App Light Mode) */
+html.theme-light .bg-indigo-600:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #c4b281;
+  color: #2b2004;
+  border-color: #a18151;
+}
+
+html.theme-light .hover\:bg-indigo-500:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  background-color: #b7a26d;
+}
+
+html.theme-light :is(.bg-indigo-950,
+  .bg-indigo-950\/95,
+  .bg-indigo-950\/90,
+  .bg-indigo-950\/80,
+  .bg-indigo-950\/70,
+  .bg-indigo-950\/60,
+  .bg-indigo-950\/50,
+  .bg-indigo-950\/40,
+  .bg-indigo-950\/30,
+  .bg-indigo-950\/20,
+  .bg-indigo-900,
+  .bg-indigo-900\/80,
+  .bg-indigo-900\/60,
+  .bg-indigo-800,
+  .bg-indigo-600\/20,
+  .bg-indigo-600\/25,
+  .bg-indigo-600\/30,
+  .bg-indigo-600\/40,
+  .bg-indigo-600\/50,
+  .bg-indigo-500\/10):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #ece3ce;
+}
+
+html.theme-light :is(.text-indigo-100,
+  .text-indigo-200,
+  .text-indigo-300,
+  .text-indigo-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  color: #5b4318;
+}
+
+html.theme-light :is(.border-indigo-400,
+  .border-indigo-400\/80,
+  .border-indigo-500,
+  .border-indigo-500\/40,
+  .border-indigo-500\/50,
+  .border-indigo-500\/60,
+  .border-indigo-500\/70,
+  .border-indigo-500\/80,
+  .border-indigo-600,
+  .border-indigo-700,
+  .border-indigo-700\/50,
+  .border-indigo-700\/60,
+  .border-indigo-800,
+  .border-indigo-800\/60,
+  .border-indigo-800\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  border-color: #b4996b;
+}
+
+html.theme-light :is(.hover\:text-indigo-200, .hover\:text-indigo-300, .hover\:text-indigo-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  color: #473504;
+}
+
+html.theme-light :is(.bg-amber-950,
+  .bg-amber-950\/90,
+  .bg-amber-950\/80,
+  .bg-amber-950\/75,
+  .bg-amber-950\/70,
+  .bg-amber-950\/60,
+  .bg-amber-950\/50,
+  .bg-amber-950\/40,
+  .bg-amber-950\/30,
+  .bg-amber-950\/25,
+  .bg-amber-950\/20,
+  .bg-amber-900,
+  .bg-amber-900\/70,
+  .bg-amber-900\/60,
+  .bg-amber-800,
+  .bg-amber-700\/60,
+  .bg-amber-600\/20,
+  .bg-amber-600\/30,
+  .bg-amber-600\/40,
+  .bg-amber-500\/20):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #fbeccf;
+}
+
+html.theme-light :is(.text-amber-100,
+  .text-amber-200,
+  .text-amber-300,
+  .text-amber-300\/80,
+  .text-amber-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #92400e;
+}
+
+html.theme-light :is(.border-amber-400,
+  .border-amber-500,
+  .border-amber-500\/30,
+  .border-amber-500\/50,
+  .border-amber-500\/60,
+  .border-amber-500\/70,
+  .border-amber-600\/40,
+  .border-amber-600\/50,
+  .border-amber-600\/60,
+  .border-amber-700,
+  .border-amber-700\/40,
+  .border-amber-700\/60):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(180, 83, 9, 0.42);
+}
+
+html.theme-light :is(.bg-emerald-950,
+  .bg-emerald-950\/90,
+  .bg-emerald-950\/80,
+  .bg-emerald-950\/60,
+  .bg-emerald-950\/40,
+  .bg-emerald-950\/30,
+  .bg-emerald-950\/20,
+  .bg-emerald-900,
+  .bg-emerald-600\/20,
+  .bg-emerald-600\/30,
+  .bg-emerald-600\/50,
+  .bg-emerald-500\/15):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #dcf2e7;
+}
+
+/* Polish toolbar button in Light Mode: rich forest green with crisp white text */
+html.theme-light .bg-emerald-950\/70:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #2d6a4f;
+  color: #ffffff;
+  border-color: #1b4332;
+}
+
+html.theme-light .bg-emerald-950\/70:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) .text-emerald-400,
+html.theme-light .bg-emerald-950\/70:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) span {
+  color: #ffffff;
+}
+
+html.theme-light .hover\:bg-emerald-900\/80:not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):hover {
+  background-color: #22543d;
+}
+
+html.theme-light :is(.text-emerald-100,
+  .text-emerald-200,
+  .text-emerald-300,
+  .text-emerald-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #065f46;
+}
+
+html.theme-light :is(.border-emerald-500,
+  .border-emerald-500\/60,
+  .border-emerald-500\/70,
+  .border-emerald-600\/70,
+  .border-emerald-700,
+  .border-emerald-700\/40,
+  .border-emerald-700\/60,
+  .border-emerald-800,
+  .border-emerald-800\/50,
+  .border-emerald-800\/60):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(4, 120, 87, 0.4);
+}
+
+/* Active toggle pills (Smart, Smart Quotes, etc.): clear creamish-brown highlight vs #ede6d6 */
+html.theme-light :is(.bg-sky-950\/25,
+  .bg-sky-950\/40,
+  .bg-sky-950\/60,
+  .bg-sky-950\/70,
+  .bg-sky-950\/80,
+  .bg-sky-500\/15,
+  .bg-sky-500\/20):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  background-color: #c4b281;
+  box-shadow: inset 0 1px 2px rgba(71, 53, 4, 0.18);
+}
+
+html.theme-light :is(.hover\:bg-sky-950\/40, .hover\:bg-sky-800\/80):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *):hover {
+  background-color: #b7a26d;
+}
+
+html.theme-light :is(.text-sky-200,
+  .text-sky-300,
+  .text-sky-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  color: #2b2004;
+}
+
+html.theme-light :is(.border-sky-500,
+  .border-sky-500\/30,
+  .border-sky-700,
+  .border-sky-800\/50):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *):not([data-home-launcher="true"]):not([data-home-launcher="true"] *) {
+  border-color: #62471e;
+}
+
+html.theme-light :is(.bg-rose-950,
+  .bg-rose-950\/80,
+  .bg-rose-950\/70,
+  .bg-rose-950\/60,
+  .bg-rose-950\/30,
+  .bg-rose-900,
+  .bg-rose-900\/60):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #fce4e7;
+}
+
+html.theme-light :is(.text-rose-100,
+  .text-rose-200,
+  .text-rose-300,
+  .text-rose-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #9f1239;
+}
+
+html.theme-light :is(.border-rose-500\/40,
+  .border-rose-500\/50,
+  .border-rose-600\/60,
+  .border-rose-700,
+  .border-rose-700\/60):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(190, 18, 60, 0.4);
+}
+
+html.theme-light :is(.bg-cyan-950,
+  .bg-cyan-950\/90,
+  .bg-cyan-950\/80,
+  .bg-cyan-950\/15,
+  .bg-cyan-900):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #dcf3f6;
+}
+
+html.theme-light :is(.text-cyan-200,
+  .text-cyan-200\/90,
+  .text-cyan-300,
+  .text-cyan-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #155e75;
+}
+
+html.theme-light :is(.bg-purple-950,
+  .bg-purple-950\/90,
+  .bg-purple-950\/80):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #efe5fc;
+}
+
+html.theme-light :is(.text-purple-200,
+  .text-purple-300,
+  .text-purple-400,
+  .text-fuchsia-300,
+  .text-fuchsia-400):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #6b21a8;
+}
+
+html.theme-light :is(.border-purple-700,
+  .border-purple-500\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(126, 34, 206, 0.42);
+}
+
+html.theme-light :is(.bg-pink-950,
+  .bg-pink-950\/90):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #fce7f3;
+}
+
+html.theme-light :is(.text-pink-200,
+  .text-pink-300):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #9d174d;
+}
+
+html.theme-light :is(.border-pink-700,
+  .border-pink-500\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(190, 24, 93, 0.4);
+}
+
+html.theme-light :is(.bg-yellow-950,
+  .bg-yellow-950\/90):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #fef3c7;
+}
+
+html.theme-light :is(.text-yellow-200,
+  .text-yellow-300):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #854d0e;
+}
+
+html.theme-light :is(.border-yellow-700,
+  .border-yellow-500\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(161, 98, 7, 0.42);
+}
+
+html.theme-light :is(.bg-blue-950, .bg-teal-950):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  background-color: #e0f2fe;
+}
+
+html.theme-light :is(.text-blue-300, .text-teal-300):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  color: #1e40af;
+}
+
+html.theme-light :is(.border-blue-700,
+  .border-blue-500\/70,
+  .border-teal-700,
+  .border-teal-500\/70,
+  .border-cyan-700,
+  .border-cyan-500\/70):not([data-paper-sheet="true"]):not([data-paper-sheet="true"] *) {
+  border-color: rgba(14, 116, 144, 0.4);
+}
+
+/* Crisp creamish-brown active ribbon tab underlines in Light Mode */
+html.theme-light .border-b-2.border-indigo-500 {
+  border-bottom-color: #62471e;
+  color: #473504;
+  background-color: #ece3ce;
+}
+
+html.theme-light .border-b-2.border-amber-400 {
+  border-bottom-color: #a18151;
+  color: #62471e;
+  background-color: #f3ead6;
+}

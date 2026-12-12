@@ -1,0 +1,30 @@
+1 ICON "../src-tauri/icons/icon.ico"
+
+1 VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L
+FILETYPE        0x1L
+FILESUBTYPE     0x0L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName",      "Inked Studio"
+      VALUE "FileDescription",  "Inked v1.0.0 Desktop Installer"
+      VALUE "FileVersion",      "1.0.0.0"
+      VALUE "InternalName",     "Inked-v1.0.0-Setup"
+      VALUE "LegalCopyright",   "Copyright (c) 2026 Inked Studio"
+      VALUE "OriginalFilename", "Inked-v1.0.0-Setup.exe"
+      VALUE "ProductName",      "Inked Novel Studio Setup"
+      VALUE "ProductVersion",   "1.0.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

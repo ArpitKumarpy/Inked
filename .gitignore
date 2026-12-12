@@ -1,0 +1,38 @@
+# Dependencies & Build Outputs
+node_modules/
+app/node_modules/
+dist/
+app/dist/
+src-tauri/target/
+app/src-tauri/target/
+app/installer/*.res
+
+# Compiled Desktop Binaries & Debug Symbols
+Inked.exe
+app/Inked.exe
+*.pdb
+release/Inked-v*-win64-portable/
+
+# Local User Data, Personal Saves, Logs & Exports
+InkedData/
+backups/
+project_data.ink
+*.ink
+*_print_*.html
+*_ebook.html
+*_standard_manuscript.doc
+*.log
+
+# OS & Editor Artifacts
+*.lnk
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+.vscode/
+.idea/
+STYLE_BIBLE.md
+plan_of_work.md
+showcase/
+*.pdb
