@@ -15,6 +15,7 @@ import {
   FolderPlus,
   FolderTree,
   GripVertical,
+  PanelLeftClose,
   Plus,
   Trash2,
   Upload,
@@ -32,6 +33,7 @@ interface ManuscriptTreeSidebarProps {
   onAddSceneToChapter: (chapterId: string) => void;
   showActLabels?: boolean;
   onToggleShowActLabels?: () => void;
+  onToggleSidebar?: () => void;
   onCreateNewProject: (title: string, author: string, genre: string) => void;
   onSwitchProject: (projectId: string) => void;
   onImportProjectFile: (imported: NovelProject) => void;
@@ -53,6 +55,7 @@ export const ManuscriptTreeSidebar: React.FC<ManuscriptTreeSidebarProps> = ({
   onAddSceneToChapter,
   showActLabels = false,
   onToggleShowActLabels,
+  onToggleSidebar,
   onCreateNewProject,
   onSwitchProject,
   onImportProjectFile,
@@ -244,10 +247,10 @@ export const ManuscriptTreeSidebar: React.FC<ManuscriptTreeSidebarProps> = ({
 
       {/* Project Manager Bar */}
       <div className="p-2.5 border-b border-zinc-800 bg-zinc-950/50 space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-            <FolderTree className="w-3.5 h-3.5 text-indigo-400" />
-            Manuscript Tree
+        <div className="flex items-center justify-between gap-1.5">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5 whitespace-nowrap">
+            <FolderTree className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            Manuscript
           </span>
 
           <div className="flex items-center gap-1">
@@ -262,6 +265,16 @@ export const ManuscriptTreeSidebar: React.FC<ManuscriptTreeSidebarProps> = ({
             >
               <FolderOpen className="w-3 h-3 text-amber-400" /> Projects
             </button>
+
+            {onToggleSidebar && (
+              <button
+                title="Collapse Manuscript Sidebar"
+                onClick={onToggleSidebar}
+                className="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 border border-zinc-700"
+              >
+                <PanelLeftClose className="w-3 h-3" />
+              </button>
+            )}
 
             {onToggleShowActLabels && (
               <button

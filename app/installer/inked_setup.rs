@@ -11,7 +11,7 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 static INKED_EXE_BYTES: &[u8] = include_bytes!("../Inked.exe");
 static INKED_ICO_BYTES: &[u8] = include_bytes!("../src-tauri/icons/icon.ico");
-static INKED_README_BYTES: &[u8] = include_bytes!("../README.md");
+static INKED_README_BYTES: &[u8] = include_bytes!("../../README.md");
 
 struct InstallOptions {
     install_dir: PathBuf,

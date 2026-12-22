@@ -45,7 +45,6 @@ import inkedNibSvg from './assets/homepage/inked-nib.svg';
 import inkedNibLightSvg from './assets/homepage/inked-nib-light.svg';
 import {
   BookOpen,
-  ChevronDown,
   Cpu,
   Download,
   FileCode2,
@@ -54,11 +53,9 @@ import {
   HardDrive,
   Home,
   Layers,
-  Maximize2,
   Minimize2,
   Moon,
   Network,
-  PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
@@ -250,6 +247,8 @@ export const App: React.FC = () => {
     'checkpoints' | 'disk' | 'scene-diff' | 'storage'
   >('checkpoints');
   const [showFileMenu, setShowFileMenu] = useState<boolean>(false);
+  const [fileMenuAnchor, setFileMenuAnchor] = useState<{ left: number; top: number } | null>(null);
+  const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
 
   // Zen Fullscreen Distraction-Free Mode & Session Word Sprint Timer State
   const [isZenMode, setIsZenMode] = useState<boolean>(false);
@@ -326,6 +325,9 @@ export const App: React.FC = () => {
   const [bookAnalytics, setBookAnalytics] =
     useState<DomAnalyticsResult | null>(null);
   const [saveStatus, setSaveStatus] = useState<string>('Loaded initial project');
+  const [autosaveState, setAutosaveState] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [lastSavedTimeLabel, setLastSavedTimeLabel] = useState<string>('');
+  const hasMountedAutosaveRef = useRef<boolean>(false);
   const [savedProjectsList, setSavedProjectsList] = useState<
     { id: string; title: string; author: string; lastSavedAt: string }[]
   >([]);
@@ -633,12 +635,32 @@ export const App: React.FC = () => {
         });
         return;
       }
-      if (e.key === 'Escape' && isZenMode) {
-        setIsZenMode(false);
-        return;
+      if (e.key === 'Escape') {
+        if (showShortcutsModal) {
+          setShowShortcutsModal(false);
+          return;
+        }
+        if (isZenMode) {
+          setIsZenMode(false);
+          return;
+        }
       }
       if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
+        if (key === '/' || (e.code === 'Slash' && !e.altKey)) {
+          e.preventDefault();
+          setShowShortcutsModal((v) => !v);
+          return;
+        }
+        if (e.code === 'Backslash' || e.key === '\\' || e.key === '|') {
+          e.preventDefault();
+          if (e.shiftKey) {
+            setShowRightInspector((v) => !v);
+          } else {
+            setShowLeftTree((v) => !v);
+          }
+          return;
+        }
         if (key === 's') {
           e.preventDefault();
           if (e.shiftKey) {
@@ -690,6 +712,7 @@ export const App: React.FC = () => {
     handleUndo,
     handleRedo,
     isZenMode,
+    showShortcutsModal,
     createTimestampedBackup,
     handleSaveAsInkFile,
     handleOpenInkFileDialog,
@@ -722,10 +745,27 @@ export const App: React.FC = () => {
 
   // Debounced autosave (300ms) + Native Rust DOM Analytics calculation
   useEffect(() => {
+    if (hasMountedAutosaveRef.current) {
+      setAutosaveState('saving');
+    } else {
+      hasMountedAutosaveRef.current = true;
+    }
+
     const timer = setTimeout(async () => {
-      const savedTarget = await saveProjectToStorage(project);
-      refreshSavedProjectsList(project);
-      setSaveStatus(`Autosaved → ${savedTarget.split(/[\\/]/).pop()}`);
+      try {
+        const savedTarget = await saveProjectToStorage(project);
+        refreshSavedProjectsList(project);
+        const timeStr = new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        setLastSavedTimeLabel(timeStr);
+        setAutosaveState('saved');
+        setSaveStatus(`Autosaved (${timeStr}) → ${savedTarget.split(/[\\/]/).pop()}`);
+      } catch {
+        setAutosaveState('error');
+        setSaveStatus('Autosave failed — use Ctrl+S to save manually');
+      }
     }, 300);
 
     analyzeBlocksNative(activeScene.blocks).then(setSceneAnalytics);
@@ -1355,10 +1395,129 @@ export const App: React.FC = () => {
         onExportBackupFile={handleExportBackupFile}
       />
 
+      {/* KEYBOARD SHORTCUTS QUICK REFERENCE MODAL (Ctrl+/) */}
+      {showShortcutsModal && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowShortcutsModal(false);
+          }}
+        >
+          <div className="w-full max-w-xl bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl overflow-hidden text-xs text-zinc-200">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-950/60">
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-100">
+                  Keyboard Shortcuts
+                </h2>
+                <p className="text-[11px] text-zinc-400">
+                  Desktop navigation, formatting, zoom, and workspace controls
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowShortcutsModal(false)}
+                className="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] text-zinc-300"
+              >
+                Esc
+              </button>
+            </div>
+
+            <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto toolbar-blue-scrollbar">
+              {[
+                {
+                  group: 'File & History',
+                  items: [
+                    ['Ctrl + S', 'Save .ink & Checkpoint'],
+                    ['Ctrl + Shift + S', 'Save .ink As (Choose Folder)'],
+                    ['Ctrl + O', 'Open .ink File'],
+                    ['Ctrl + E', 'Export / Publish Book'],
+                    ['Ctrl + Shift + B', 'Checkpoints, Diffs & Storage'],
+                    ['Ctrl + Z / Ctrl + Y', 'Undo / Redo'],
+                  ],
+                },
+                {
+                  group: 'View & Panels',
+                  items: [
+                    ['Alt + Z', 'Toggle Zen Focus Mode'],
+                    ['Ctrl + \\', 'Toggle Left Manuscript Sidebar'],
+                    ['Ctrl + Shift + \\', 'Toggle Right Studio Inspector'],
+                    ['Ctrl + + / Ctrl + −', 'Zoom Page In / Out'],
+                    ['Ctrl + 0', 'Reset Page Zoom (100%)'],
+                    ['Ctrl + /', 'Toggle This Shortcuts Guide'],
+                  ],
+                },
+                {
+                  group: 'Writing & Formatting',
+                  items: [
+                    ['Ctrl + B / I / U', 'Bold / Italic / Underline'],
+                    ['Ctrl + C / X / V', 'Copy / Cut / Paste Text & Images'],
+                    ['Delete', 'Remove Selected Image'],
+                    ['Alt + -', 'Insert Em-Dash (—)'],
+                    ['Alt + .', 'Insert Ellipsis (…)'],
+                  ],
+                },
+                {
+                  group: 'Search & Navigation',
+                  items: [
+                    ['Ctrl + P / Ctrl + K', 'Global Omni-Search'],
+                    ['Ctrl + F', 'Find & Replace in Manuscript'],
+                    ['@ / #', 'Insert Codex Character / Location'],
+                    ['Right-Click', 'Text & Image Quick Properties'],
+                  ],
+                },
+              ].map((section) => (
+                <div
+                  key={section.group}
+                  className="bg-zinc-950/70 border border-zinc-800 rounded-md p-3 space-y-2"
+                >
+                  <div className="text-[11px] font-semibold text-zinc-200 border-b border-zinc-800 pb-1">
+                    {section.group}
+                  </div>
+                  <div className="space-y-1.5">
+                    {section.items.map(([keys, desc]) => (
+                      <div
+                        key={keys}
+                        className="flex items-center justify-between gap-2 text-[11px]"
+                      >
+                        <span className="text-zinc-400">{desc}</span>
+                        <kbd className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 font-mono text-[10px] text-zinc-200 shrink-0">
+                          {keys}
+                        </kbd>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* FLOATING ZEN FOCUS HUD PILL WHEN IN ZEN MODE (Alt+Z) */}
       {isZenMode && (
-        <div className="fixed bottom-4 right-5 z-40 flex items-center gap-3 px-3.5 py-2 rounded-full bg-zinc-900/95 border border-indigo-500/60 shadow-2xl text-xs backdrop-blur">
-          <div className="flex items-center gap-1.5 font-mono">
+        <div className="fixed bottom-4 right-5 z-40 flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 shadow-2xl text-xs backdrop-blur opacity-45 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+          <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                autosaveState === 'saving'
+                  ? 'bg-amber-400 animate-pulse'
+                  : autosaveState === 'error'
+                  ? 'bg-rose-500'
+                  : 'bg-emerald-500'
+              }`}
+            />
+            <span>
+              {autosaveState === 'saving'
+                ? 'Saving…'
+                : autosaveState === 'error'
+                ? 'Save Error'
+                : 'Saved'}
+            </span>
+          </div>
+
+          <div className="h-3.5 w-px bg-zinc-800" />
+
+          <div className="flex items-center gap-1.5 tabular-nums text-[11px]">
             <Timer
               className={`w-3.5 h-3.5 ${
                 sprintRunning
@@ -1366,12 +1525,12 @@ export const App: React.FC = () => {
                   : 'text-zinc-400'
               }`}
             />
-            <span className="text-zinc-100 font-bold">
+            <span className="text-zinc-100 font-semibold">
               {formatTimerMMSS(sprintSecondsLeft)}
             </span>
             <button
               onClick={toggleSprintTimer}
-              className="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-emerald-300"
+              className="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[10px]"
             >
               {sprintRunning ? 'Pause' : sprintSecondsLeft === 0 ? 'Restart' : 'Start'}
             </button>
@@ -1384,29 +1543,29 @@ export const App: React.FC = () => {
                 <RotateCcw className="w-3 h-3" />
               </button>
             )}
-            <span className="text-emerald-400">
-              +{sprintWordsWritten}w ({sprintWpm} WPM)
+            <span className="text-zinc-400">
+              +{sprintWordsWritten}w
             </span>
           </div>
 
-          <div className="h-3.5 w-px bg-zinc-700" />
+          <div className="h-3.5 w-px bg-zinc-800" />
 
-          <div className="flex items-center gap-1.5 font-mono text-[11px]">
+          <div className="flex items-center gap-1.5 tabular-nums text-[11px]">
             <Target
               className={`w-3.5 h-3.5 ${
-                sessionGoalReached ? 'text-emerald-400' : 'text-indigo-400'
+                sessionGoalReached ? 'text-emerald-400' : 'text-zinc-400'
               }`}
             />
-            <span className={sessionGoalReached ? 'text-emerald-300 font-semibold' : 'text-zinc-300'}>
-              Goal: {sessionWordsWritten}/{sessionWordGoal}w ({sessionGoalPercent}%)
+            <span className={sessionGoalReached ? 'text-emerald-300 font-medium' : 'text-zinc-300'}>
+              {sessionWordsWritten}/{sessionWordGoal}w ({sessionGoalPercent}%)
             </span>
           </div>
 
-          <div className="h-3.5 w-px bg-zinc-700" />
+          <div className="h-3.5 w-px bg-zinc-800" />
 
           <button
             onClick={() => setIsZenMode(false)}
-            className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium"
+            className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 font-medium transition"
           >
             <Minimize2 className="w-3 h-3" />
             Exit Zen (Esc)
@@ -1416,245 +1575,241 @@ export const App: React.FC = () => {
 
       {/* TOP GLOBAL SINGLE-LINE APPLICATION BAR (Hidden in Zen Fullscreen Mode) */}
       {!isZenMode && (
-      <header className="flex items-center justify-between gap-2 px-3 h-10 bg-zinc-900 border-b border-zinc-800 shadow-[0px_4px_10px_0px_rgba(0,0,0,0.22)] shrink-0 select-none relative z-40">
-        {/* Left: Home + Tree Toggle + File Menu + Book Title + Quick Access Save/Undo/Redo */}
-        <div className="flex items-center gap-1.5 min-w-0">
-          <button
-            title="Return to Inked Home & Project Launcher"
-            onClick={() => {
-              saveToProjectsLibrary(project);
-              refreshSavedProjectsList(project);
-              setShowHomeScreen(true);
-            }}
-            className="flex items-baseline gap-1.5 px-2.5 py-1 rounded-[3px] bg-zinc-800/80 hover:bg-zinc-700 border border-[#0d426e] text-xs font-medium text-zinc-100 transition shrink-0"
-          >
-            <img
-              src={uiTheme === 'light' ? inkedNibLightSvg : inkedNibSvg}
-              alt=""
-              className="w-[11px] h-[16px] shrink-0 object-contain"
-            />
-            <span
-              style={{ fontFamily: "'Borel', cursive" }}
-              className="hidden xl:inline text-[15px] leading-none text-white"
-            >
-              inked
-            </span>
-            <Home className="w-3.5 h-3.5 text-sky-400 xl:hidden self-center" />
-          </button>
-
-          <button
-            title="Toggle Manuscript DOM Tree"
-            onClick={() => setShowLeftTree(!showLeftTree)}
-            className="p-1.5 rounded bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 shrink-0"
-          >
-            {showLeftTree ? (
-              <PanelLeftClose className="w-4 h-4" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4" />
-            )}
-          </button>
-
-          {/* Microsoft-style File Dropdown Menu */}
-          <div className="relative shrink-0">
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 h-10 bg-zinc-900 border-b border-zinc-800 shrink-0 select-none relative z-40">
+        {/* Left: Unified Brand + Title + Compact Save/Undo/Redo + Search + Backups */}
+        <div className="flex items-center gap-1.5 min-w-0 w-full justify-self-start">
+          {!showLeftTree && (
             <button
-              title="File Menu (Open, Import .doc, Save, Save As, Export Book, Reset)"
-              onClick={() => setShowFileMenu((v) => !v)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium border transition ${
-                showFileMenu
-                  ? 'bg-indigo-600 border-indigo-500 text-white'
-                  : 'bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100'
-              }`}
+              title="Show Manuscript Sidebar"
+              onClick={() => setShowLeftTree(true)}
+              className="p-1.5 rounded bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 shrink-0 transition"
             >
-              <span>File</span>
-              <ChevronDown className="w-3 h-3 opacity-80" />
+              <PanelLeftOpen className="w-3.5 h-3.5" />
             </button>
+          )}
 
-            {showFileMenu && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setShowFileMenu(false)}
-                />
-                <div className="fixed left-12 top-9 z-50 w-64 bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl py-1.5 text-xs text-zinc-200">
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      void handleOpenInkFileDialog();
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FolderOpen className="w-3.5 h-3.5 text-sky-400" />
-                      Open .ink File...
-                    </span>
-                    <kbd className="text-[10px] font-mono text-zinc-500">
-                      Ctrl+O
-                    </kbd>
-                  </button>
-                  <button
-                    onClick={async () => {
-                      setShowFileMenu(false);
-                      const imported = await importDocumentFileNativeOrWeb();
-                      if (imported) {
-                        await handleImportProjectFile(imported);
-                      }
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileText className="w-3.5 h-3.5 text-amber-400" />
-                      Import .doc / .docx / .txt...
-                    </span>
-                  </button>
-
-                  <div className="my-1 border-t border-zinc-800" />
-
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      void createTimestampedBackup('Saved Checkpoint');
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Save className="w-3.5 h-3.5 text-emerald-400" />
-                      Save .ink &amp; Backup
-                    </span>
-                    <kbd className="text-[10px] font-mono text-zinc-500">
-                      Ctrl+S
-                    </kbd>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      void handleSaveAsInkFile();
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Save className="w-3.5 h-3.5 text-zinc-400" />
-                      Save .ink As (Choose Folder)...
-                    </span>
-                    <kbd className="text-[10px] font-mono text-zinc-500">
-                      Ctrl+Shift+S
-                    </kbd>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      setCheckpointsInitialTab('checkpoints');
-                      setShowCheckpointsModal(true);
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      Checkpoints &amp; History...
-                    </span>
-                    <kbd className="text-[10px] font-mono text-zinc-500">
-                      Ctrl+Shift+B
-                    </kbd>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      setCheckpointsInitialTab('storage');
-                      setShowCheckpointsModal(true);
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <HardDrive className="w-3.5 h-3.5 text-sky-400" />
-                      Desktop Storage &amp; Logs...
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      openExportModalForProject();
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Download className="w-3.5 h-3.5 text-indigo-400" />
-                      Export / Publish Book...
-                    </span>
-                    <kbd className="text-[10px] font-mono text-zinc-500">
-                      Ctrl+E
-                    </kbd>
-                  </button>
-
-                  <div className="my-1 border-t border-zinc-800" />
-
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      toggleUiTheme();
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left text-zinc-200"
-                  >
-                    <span className="flex items-center gap-2">
-                      {uiTheme === 'light' ? (
-                        <Moon className="w-3.5 h-3.5 text-indigo-400" />
-                      ) : (
-                        <Sun className="w-3.5 h-3.5 text-amber-400" />
-                      )}
-                      {uiTheme === 'light'
-                        ? 'Switch to Dark Studio Theme'
-                        : 'Switch to Warm Light Theme'}
-                    </span>
-                  </button>
-
-                  <div className="my-1 border-t border-zinc-800" />
-
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      void handleResetDemoProject();
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-zinc-800 text-left text-zinc-300"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
-                    Reset Demo Project
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowFileMenu(false);
-                      saveToProjectsLibrary(project);
-                      refreshSavedProjectsList(project);
-                      setShowHomeScreen(true);
-                    }}
-                    className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-zinc-800 text-left text-zinc-300"
-                  >
-                    <Home className="w-3.5 h-3.5 text-sky-400" />
-                    Return to Home Screen
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 px-2 py-0.5 bg-zinc-950 border border-zinc-800 rounded min-w-0">
-            <span className="font-mono text-[11px] font-bold text-indigo-400 shrink-0">
-              INKED
-            </span>
-            <span className="text-zinc-700">|</span>
+          <div className="flex items-center gap-2 px-2.5 h-7 bg-zinc-950/90 border border-zinc-800 rounded min-w-0">
+            <button
+              title="Return to Inked Home & Project Launcher"
+              onClick={() => {
+                saveToProjectsLibrary(project);
+                refreshSavedProjectsList(project);
+                setShowHomeScreen(true);
+              }}
+              className="flex items-end gap-1.5 pb-[1px] hover:opacity-85 transition shrink-0"
+            >
+              <img
+                src={uiTheme === 'light' ? inkedNibLightSvg : inkedNibSvg}
+                alt=""
+                className="w-[10px] h-[14px] shrink-0 object-contain"
+              />
+              <span
+                style={{ fontFamily: "'Borel', cursive" }}
+                className="hidden sm:inline text-[15px] leading-[0.65] translate-y-[4px] text-zinc-100"
+              >
+                inked
+              </span>
+            </button>
+            <span className="text-zinc-700 text-xs leading-none">|</span>
             <input
               type="text"
               value={project.title}
               onChange={(e) =>
                 setProject({ ...project, title: e.target.value })
               }
-              className="bg-transparent text-xs font-semibold text-zinc-100 focus:outline-none w-28 xl:w-40 truncate"
+              className="bg-transparent text-xs font-medium text-zinc-100 focus:outline-none min-w-[64px] w-24 xl:w-40 truncate"
             />
           </div>
 
+          {showFileMenu && (
+            <>
+              <div
+                className="fixed inset-0 z-[80]"
+                onMouseDown={() => setShowFileMenu(false)}
+                onClick={() => setShowFileMenu(false)}
+              />
+              <div
+                style={{
+                  left: fileMenuAnchor?.left ?? 280,
+                  top: fileMenuAnchor?.top ?? 76,
+                }}
+                className="fixed z-[90] w-64 bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl py-1.5 text-xs text-zinc-200"
+              >
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    void handleOpenInkFileDialog();
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <FolderOpen className="w-3.5 h-3.5 text-sky-400" />
+                    Open .ink File...
+                  </span>
+                  <kbd className="text-[10px] font-mono text-zinc-500">
+                    Ctrl+O
+                  </kbd>
+                </button>
+                <button
+                  onClick={async () => {
+                    setShowFileMenu(false);
+                    const imported = await importDocumentFileNativeOrWeb();
+                    if (imported) {
+                      await handleImportProjectFile(imported);
+                    }
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <FileText className="w-3.5 h-3.5 text-amber-400" />
+                    Import .doc / .docx / .txt...
+                  </span>
+                </button>
+
+                <div className="my-1 border-t border-zinc-800" />
+
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    void createTimestampedBackup('Saved Checkpoint');
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <Save className="w-3.5 h-3.5 text-emerald-400" />
+                    Save .ink &amp; Backup
+                  </span>
+                  <kbd className="text-[10px] font-mono text-zinc-500">
+                    Ctrl+S
+                  </kbd>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    void handleSaveAsInkFile();
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <Save className="w-3.5 h-3.5 text-zinc-400" />
+                    Save .ink As (Choose Folder)...
+                  </span>
+                  <kbd className="text-[10px] font-mono text-zinc-500">
+                    Ctrl+Shift+S
+                  </kbd>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    setCheckpointsInitialTab('checkpoints');
+                    setShowCheckpointsModal(true);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    Checkpoints &amp; History...
+                  </span>
+                  <kbd className="text-[10px] font-mono text-zinc-500">
+                    Ctrl+Shift+B
+                  </kbd>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    setCheckpointsInitialTab('storage');
+                    setShowCheckpointsModal(true);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <HardDrive className="w-3.5 h-3.5 text-sky-400" />
+                    Desktop Storage &amp; Logs...
+                  </span>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    openExportModalForProject();
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left"
+                >
+                  <span className="flex items-center gap-2">
+                    <Download className="w-3.5 h-3.5 text-indigo-400" />
+                    Export / Publish Book...
+                  </span>
+                  <kbd className="text-[10px] font-mono text-zinc-500">
+                    Ctrl+E
+                  </kbd>
+                </button>
+
+                <div className="my-1 border-t border-zinc-800" />
+
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    toggleUiTheme();
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left text-zinc-200"
+                >
+                  <span className="flex items-center gap-2">
+                    {uiTheme === 'light' ? (
+                      <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                    ) : (
+                      <Sun className="w-3.5 h-3.5 text-amber-400" />
+                    )}
+                    {uiTheme === 'light'
+                      ? 'Switch to Dark Studio Theme'
+                      : 'Switch to Warm Light Theme'}
+                  </span>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    setShowShortcutsModal(true);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center justify-between hover:bg-zinc-800 text-left text-zinc-200"
+                >
+                  <span>Keyboard Shortcuts…</span>
+                  <kbd className="text-[10px] font-mono text-zinc-500">
+                    Ctrl+/
+                  </kbd>
+                </button>
+
+                <div className="my-1 border-t border-zinc-800" />
+
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    void handleResetDemoProject();
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-zinc-800 text-left text-zinc-300"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
+                  Reset Demo Project
+                </button>
+                <button
+                  onClick={() => {
+                    setShowFileMenu(false);
+                    saveToProjectsLibrary(project);
+                    refreshSavedProjectsList(project);
+                    setShowHomeScreen(true);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-zinc-800 text-left text-zinc-300"
+                >
+                  <Home className="w-3.5 h-3.5 text-sky-400" />
+                  Return to Home Screen
+                </button>
+              </div>
+            </>
+          )}
+
           {/* Quick-Access Toolbar: Save + Undo / Redo */}
-          <div className="flex items-center bg-zinc-950 border border-zinc-800 rounded p-0.5 shrink-0">
+          <div className="flex items-center bg-zinc-950/90 border border-zinc-800 rounded p-0.5 shrink-0">
             <button
               title="Quick Save .ink & Record Physical Backup (Ctrl+S)"
               onClick={() => void createTimestampedBackup('Saved Checkpoint')}
-              className="p-1 rounded hover:bg-zinc-800 text-emerald-400"
+              className="p-1 rounded hover:bg-zinc-800 text-zinc-300 hover:text-white transition"
             >
               <Save className="w-3.5 h-3.5" />
             </button>
@@ -1663,41 +1818,68 @@ export const App: React.FC = () => {
               title="Undo (Ctrl+Z) — Up to 15 moves stored in memory"
               onClick={handleUndo}
               disabled={undoStack.length === 0}
-              className="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-zinc-800 disabled:opacity-30 text-zinc-200"
+              className="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-zinc-800 disabled:opacity-30 text-zinc-300"
             >
-              <Undo2 className="w-3.5 h-3.5 text-amber-400" />
-              <span className="font-mono text-[10px]">{undoStack.length}</span>
+              <Undo2 className="w-3.5 h-3.5" />
+              <span className="font-mono text-[10px] tabular-nums">{undoStack.length}</span>
             </button>
             <div className="w-px h-3.5 bg-zinc-800" />
             <button
               title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
               onClick={handleRedo}
               disabled={redoStack.length === 0}
-              className="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-zinc-800 disabled:opacity-30 text-zinc-200"
+              className="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-zinc-800 disabled:opacity-30 text-zinc-300"
             >
-              <Redo2 className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="font-mono text-[10px]">{redoStack.length}</span>
+              <Redo2 className="w-3.5 h-3.5" />
+              <span className="font-mono text-[10px] tabular-nums">{redoStack.length}</span>
             </button>
           </div>
+
+          <button
+            title="Global Omni-Search (Ctrl+P) & Find/Replace (Ctrl+F)"
+            onClick={() => {
+              setSearchModalInitialMode('search');
+              setSearchModalOpen(true);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 hover:text-white transition shrink-0"
+          >
+            <Search className="w-3.5 h-3.5 text-zinc-400" />
+            <span className="hidden lg:inline">Search</span>
+            <kbd className="hidden xl:inline text-[10px] font-mono bg-zinc-900 px-1 rounded border border-zinc-700 text-zinc-400">
+              Ctrl+P
+            </kbd>
+          </button>
+
+          <button
+            title="Checkpoints & Physical Backups (Ctrl+Shift+B)"
+            onClick={() => setShowCheckpointsModal(true)}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 hover:text-white transition shrink-0"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden lg:inline">Backups</span>
+            <span className="font-mono text-[10px] bg-zinc-900 px-1 rounded border border-zinc-700 text-zinc-300 tabular-nums">
+              {project.saveHistory?.length || 0}
+            </span>
+          </button>
         </div>
 
-        {/* Center: Compact Visual Workspace Switcher */}
-        <nav className="flex items-center gap-0.5 bg-zinc-950 p-0.5 rounded border border-zinc-800 text-xs shrink-0">
+        {/* Center: Clean Segmented Workspace Switcher */}
+        <nav className="flex items-center gap-0.5 bg-zinc-950/90 p-0.5 rounded border border-zinc-800 text-xs shrink-0 justify-self-center">
           <button
             onClick={() => setActiveWorkspace('page')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded transition whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded transition whitespace-nowrap ${
               activeWorkspace === 'page'
                 ? 'bg-indigo-600 text-white font-medium'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Page Writer</span>
+            <span>Editor</span>
           </button>
 
           <button
             onClick={() => setActiveWorkspace('paragraph')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded transition whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded transition whitespace-nowrap ${
               activeWorkspace === 'paragraph'
                 ? 'bg-indigo-600 text-white font-medium'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
@@ -1709,127 +1891,52 @@ export const App: React.FC = () => {
 
           <button
             onClick={() => setActiveWorkspace('book')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded transition whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-3 py-1 rounded transition whitespace-nowrap ${
               activeWorkspace === 'book'
-                ? 'bg-indigo-600 text-white font-medium shadow-sm'
+                ? 'bg-indigo-600 text-white font-medium'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
             }`}
           >
             <Network className="w-3.5 h-3.5" />
-            <span>Story Canvas &amp; Codex</span>
+            <span>Story Canvas</span>
           </button>
         </nav>
 
-        {/* Right: Search + Backups + Sprint Timer + Export + Zen + Right Drawer */}
-        <div className="flex items-center gap-1.5 text-xs shrink-0">
+        {/* Right: Save Status + Export + Theme Toggle + Right Inspector Toggle */}
+        <div className="flex items-center gap-1.5 text-xs shrink-0 justify-self-end">
           <button
-            title="Global Omni-Search (Ctrl+P) & Find/Replace (Ctrl+F)"
+            type="button"
+            title={`${saveStatus}${lastSavedTimeLabel ? ` (Last saved ${lastSavedTimeLabel})` : ''} — Click to open Checkpoints & Storage`}
             onClick={() => {
-              setSearchModalInitialMode('search');
-              setSearchModalOpen(true);
+              setCheckpointsInitialTab('storage');
+              setShowCheckpointsModal(true);
             }}
-            className="flex items-center gap-1 px-2 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 hover:text-white"
+            className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-400 hover:text-zinc-200 transition whitespace-nowrap"
           >
-            <Search className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden lg:inline">Search</span>
-            <kbd className="hidden xl:inline text-[10px] font-mono bg-zinc-900 px-1 rounded border border-zinc-700 text-zinc-400">
-              Ctrl+P
-            </kbd>
-          </button>
-
-          <button
-            title="Checkpoints & Physical Backups (Ctrl+Shift+B)"
-            onClick={() => setShowCheckpointsModal(true)}
-            className="flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 hover:text-white transition"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden lg:inline">Backups</span>
-            <span className="font-mono text-[10px] bg-zinc-900 px-1 rounded border border-zinc-700 text-emerald-400">
-              {project.saveHistory?.length || 0}
-            </span>
-          </button>
-
-          {/* Compact Word Sprint Timer Pill */}
-          <div className="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded px-1.5 py-0.5">
-            <Timer
-              className={`w-3.5 h-3.5 ${
-                sprintRunning
-                  ? 'text-emerald-400 animate-pulse'
-                  : 'text-zinc-400'
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                autosaveState === 'saving'
+                  ? 'bg-amber-400 animate-pulse'
+                  : autosaveState === 'error'
+                  ? 'bg-rose-500'
+                  : 'bg-emerald-500'
               }`}
             />
-            <select
-              title="Sprint Duration"
-              value={sprintDurationMins}
-              onChange={(e) => resetSprintTimer(Number(e.target.value))}
-              className="bg-transparent font-mono text-[11px] text-zinc-300 focus:outline-none"
-            >
-              <option value={5} className="bg-zinc-900">
-                5m
-              </option>
-              <option value={10} className="bg-zinc-900">
-                10m
-              </option>
-              <option value={15} className="bg-zinc-900">
-                15m
-              </option>
-              <option value={25} className="bg-zinc-900">
-                25m
-              </option>
-              <option value={45} className="bg-zinc-900">
-                45m
-              </option>
-              <option value={60} className="bg-zinc-900">
-                60m
-              </option>
-            </select>
-            <span className="font-mono font-bold text-zinc-100 text-[11px]">
-              {formatTimerMMSS(sprintSecondsLeft)}
+            <span>
+              {autosaveState === 'saving'
+                ? 'Saving…'
+                : autosaveState === 'error'
+                ? 'Save Error'
+                : lastSavedTimeLabel
+                ? `Saved ${lastSavedTimeLabel}`
+                : 'Saved'}
             </span>
-            <button
-              title={
-                sprintRunning
-                  ? 'Pause Word Sprint'
-                  : sprintSecondsLeft === 0
-                  ? 'Start New Word Sprint'
-                  : 'Start Word Sprint'
-              }
-              onClick={toggleSprintTimer}
-              className={`p-0.5 rounded ${
-                sprintRunning
-                  ? 'bg-amber-600/30 text-amber-300'
-                  : 'bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/50'
-              }`}
-            >
-              {sprintRunning ? (
-                <Pause className="w-3 h-3" />
-              ) : (
-                <Play className="w-3 h-3" />
-              )}
-            </button>
-            {sprintElapsedSeconds > 0 && (
-              <button
-                title="Reset Word Sprint"
-                onClick={() => resetSprintTimer()}
-                className="p-0.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
-              >
-                <RotateCcw className="w-3 h-3" />
-              </button>
-            )}
-            {(sprintRunning || sprintElapsedSeconds > 0 || sprintWordsWritten > 0) && (
-              <span
-                title={`Sprint Words Written (${sprintWpm} WPM)`}
-                className="font-mono text-[10px] text-emerald-400 px-0.5 whitespace-nowrap"
-              >
-                +{sprintWordsWritten}w{sprintWpm > 0 ? ` · ${sprintWpm}wpm` : ''}
-              </span>
-            )}
-          </div>
+          </button>
 
           <button
             title="Open Multi-Format Book Export Studio (.epub, .docx, .doc, Print PDF, .html, .md) — Ctrl+E"
             onClick={() => openExportModalForProject()}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-sm transition whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
@@ -1842,7 +1949,7 @@ export const App: React.FC = () => {
                 : 'Switch Application Chrome to Warm Editorial Light Mode'
             }
             onClick={toggleUiTheme}
-            className="flex items-center gap-1 px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium transition"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium transition"
           >
             {uiTheme === 'light' ? (
               <>
@@ -1858,25 +1965,14 @@ export const App: React.FC = () => {
           </button>
 
           <button
-            title="Zen Fullscreen Distraction-Free Mode (Alt+Z)"
-            onClick={() => {
-              setActiveWorkspace('page');
-              setIsZenMode(true);
-            }}
-            className="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 hover:text-white"
-          >
-            <Maximize2 className="w-3.5 h-3.5 text-indigo-400" />
-          </button>
-
-          <button
-            title="Toggle Right Telemetry & Bible Drawer"
+            title={showRightInspector ? 'Hide Studio Inspector' : 'Show Studio Inspector'}
             onClick={() => setShowRightInspector(!showRightInspector)}
-            className="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
+            className="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 hover:text-white transition"
           >
             {showRightInspector ? (
-              <PanelRightClose className="w-4 h-4" />
+              <PanelRightClose className="w-3.5 h-3.5" />
             ) : (
-              <PanelRightOpen className="w-4 h-4" />
+              <PanelRightOpen className="w-3.5 h-3.5" />
             )}
           </button>
         </div>
@@ -1884,7 +1980,7 @@ export const App: React.FC = () => {
       )}
 
       {/* MAIN 3-PANE WORKSPACE AREA */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
         {/* LEFT PANEL: DRAG-AND-DROP MANUSCRIPT TREE & PROJECT MANAGER */}
         {showLeftTree && !isZenMode && (
           <ManuscriptTreeSidebar
@@ -1919,11 +2015,12 @@ export const App: React.FC = () => {
             onCreateNewProject={handleCreateNewProject}
             onSwitchProject={handleSwitchProject}
             onImportProjectFile={handleImportProjectFile}
+            onToggleSidebar={() => setShowLeftTree(false)}
           />
         )}
 
         {/* CENTER WORKSPACE VIEWPORT */}
-        <main className="flex-1 overflow-hidden relative flex flex-col">
+        <main className="flex-1 min-h-0 min-w-0 overflow-hidden relative flex flex-col">
           {project.importedFromRawDoc && (
             <div className="bg-amber-950/75 border-b border-amber-600/40 px-4 py-1.5 text-xs text-amber-200 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2">
@@ -1944,7 +2041,7 @@ export const App: React.FC = () => {
               </button>
             </div>
           )}
-          <div className="flex-1 overflow-hidden relative">
+          <div className="flex-1 min-h-0 min-w-0 overflow-hidden relative">
           {activeWorkspace === 'page' && (
             <MesoPageWriter
               bookTitle={project.title}
@@ -1955,7 +2052,15 @@ export const App: React.FC = () => {
               config={project.pageConfig}
               isZenMode={isZenMode}
               onToggleZenMode={() => setIsZenMode((prev) => !prev)}
-              onOpenFileMenu={() => setShowFileMenu((v) => !v)}
+              onOpenFileMenu={(rect) => {
+                if (rect) {
+                  setFileMenuAnchor({
+                    left: Math.max(8, Math.min(rect.left, window.innerWidth - 270)),
+                    top: rect.bottom + 4,
+                  });
+                }
+                setShowFileMenu((v) => !v);
+              }}
               externalFocusBlockId={externalFocusBlockId}
               onClearExternalFocus={() => setExternalFocusBlockId(null)}
               onUpdateConfig={(pageConfig) =>
@@ -2005,15 +2110,22 @@ export const App: React.FC = () => {
           </div>
         </main>
 
-        {/* RIGHT PANEL: RUST TELEMETRY + QUICK STORY BIBLE DRAWER */}
+        {/* RIGHT PANEL: SLEEK STUDIO INSPECTOR */}
         {showRightInspector && !isZenMode && (
-          <aside className="w-72 bg-zinc-900/80 border-l border-zinc-800 flex flex-col shrink-0 overflow-y-auto p-3 space-y-4 text-xs">
+          <aside className="w-64 bg-zinc-900/90 border-l border-zinc-800 flex flex-col shrink-0 overflow-y-auto p-2.5 space-y-2.5 text-xs">
+            {/* Compact Inspector Header */}
+            <div className="flex items-center justify-between px-1 pb-1.5 border-b border-zinc-800">
+              <span className="text-[11px] font-semibold tracking-wide text-zinc-300">
+                Studio Inspector
+              </span>
+            </div>
+
             {/* Session Word Goal & Sprint Tracker Card */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2.5">
+            <div className="bg-zinc-950/70 border border-zinc-800 rounded-md p-2.5 space-y-2.5">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <Target className="w-3.5 h-3.5" />
-                  Session Goal &amp; Sprint
+                <span className="text-[11px] font-semibold text-zinc-200 flex items-center gap-1.5">
+                  <Target className="w-3.5 h-3.5 text-zinc-400" />
+                  Session &amp; Sprint
                 </span>
                 <div className="flex items-center gap-1">
                   {editingCustomGoal ? (
@@ -2040,7 +2152,7 @@ export const App: React.FC = () => {
                           }
                           setEditingCustomGoal(false);
                         }}
-                        className="w-16 bg-zinc-900 border border-indigo-500 rounded px-1.5 py-0.5 font-mono text-[10px] text-zinc-100 focus:outline-none"
+                        className="w-16 bg-zinc-900 border border-indigo-500 rounded px-1.5 py-0.5 text-[10px] text-zinc-100 focus:outline-none tabular-nums"
                       />
                     </form>
                   ) : (
@@ -2061,7 +2173,7 @@ export const App: React.FC = () => {
                           setSessionWordGoal(Number(e.target.value));
                         }
                       }}
-                      className="bg-zinc-900 border border-zinc-700 rounded px-1.5 py-0.5 font-mono text-[10px] text-zinc-200"
+                      className="bg-zinc-900 border border-zinc-700 rounded px-1.5 py-0.5 text-[10px] text-zinc-200 tabular-nums"
                     >
                       {![250, 500, 750, 1000, 1500, 2000, 3000, 5000].includes(
                         sessionWordGoal
@@ -2070,14 +2182,14 @@ export const App: React.FC = () => {
                           Goal: {sessionWordGoal.toLocaleString()}w
                         </option>
                       )}
-                      <option value="250">Goal: 250w</option>
-                      <option value="500">Goal: 500w</option>
-                      <option value="750">Goal: 750w</option>
-                      <option value="1000">Goal: 1,000w</option>
-                      <option value="1500">Goal: 1,500w</option>
-                      <option value="2000">Goal: 2,000w</option>
-                      <option value="3000">Goal: 3,000w</option>
-                      <option value="5000">Goal: 5,000w</option>
+                      <option value="250">250w</option>
+                      <option value="500">500w</option>
+                      <option value="750">750w</option>
+                      <option value="1000">1,000w</option>
+                      <option value="1500">1,500w</option>
+                      <option value="2000">2,000w</option>
+                      <option value="3000">3,000w</option>
+                      <option value="5000">5,000w</option>
                       <option value="edit-custom">Custom…</option>
                     </select>
                   )}
@@ -2091,19 +2203,19 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[11px] tabular-nums">
                   <span className="text-zinc-400">
                     {sessionGoalReached ? (
-                      <span className="text-emerald-400 font-semibold">
-                        Goal Reached!
+                      <span className="text-emerald-400 font-medium">
+                        Goal Reached
                       </span>
                     ) : (
-                      'Session Progress:'
+                      'Progress'
                     )}
                   </span>
                   <span
-                    className={`font-bold ${
+                    className={`font-medium ${
                       sessionGoalReached ? 'text-emerald-400' : 'text-zinc-100'
                     }`}
                   >
@@ -2116,15 +2228,15 @@ export const App: React.FC = () => {
                     style={{ width: `${sessionGoalPercent}%` }}
                     className={`h-full transition-all duration-300 ${
                       sessionGoalReached
-                        ? 'bg-emerald-400'
-                        : 'bg-gradient-to-r from-indigo-500 to-emerald-400'
+                        ? 'bg-emerald-500'
+                        : 'bg-indigo-600'
                     }`}
                   />
                 </div>
               </div>
 
               <div className="pt-2 border-t border-zinc-800 space-y-1.5">
-                <div className="flex items-center justify-between font-mono text-[11px]">
+                <div className="flex items-center justify-between text-[11px] tabular-nums">
                   <div className="flex items-center gap-1.5">
                     <Timer
                       className={`w-3 h-3 ${
@@ -2133,16 +2245,29 @@ export const App: React.FC = () => {
                           : 'text-zinc-400'
                       }`}
                     />
-                    <span className="font-bold text-zinc-100">
+                    <select
+                      title="Sprint Duration"
+                      value={sprintDurationMins}
+                      onChange={(e) => resetSprintTimer(Number(e.target.value))}
+                      className="bg-transparent text-[11px] text-zinc-400 focus:outline-none cursor-pointer"
+                    >
+                      <option value={5} className="bg-zinc-900">5m</option>
+                      <option value={10} className="bg-zinc-900">10m</option>
+                      <option value={15} className="bg-zinc-900">15m</option>
+                      <option value={25} className="bg-zinc-900">25m</option>
+                      <option value={45} className="bg-zinc-900">45m</option>
+                      <option value={60} className="bg-zinc-900">60m</option>
+                    </select>
+                    <span className="font-semibold text-zinc-100">
                       {formatTimerMMSS(sprintSecondsLeft)}
                     </span>
                     <button
                       title={sprintRunning ? 'Pause Sprint' : 'Start Sprint'}
                       onClick={toggleSprintTimer}
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium flex items-center gap-0.5 ${
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium flex items-center gap-0.5 border transition ${
                         sprintRunning
-                          ? 'bg-amber-600/30 text-amber-300'
-                          : 'bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/50'
+                          ? 'bg-amber-950/60 border-amber-700/50 text-amber-200'
+                          : 'bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-200'
                       }`}
                     >
                       {sprintRunning ? (
@@ -2165,52 +2290,52 @@ export const App: React.FC = () => {
                       </button>
                     )}
                   </div>
-                  <span className="text-emerald-400 font-bold">
-                    +{sprintWordsWritten}w ({sprintWpm} WPM)
+                  <span className="text-zinc-400 text-[10px]">
+                    +{sprintWordsWritten}w · {sprintWpm} wpm
                   </span>
                 </div>
                 <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
                   <div
                     style={{ width: `${sprintTimePercent}%` }}
                     className={`h-full transition-all duration-300 ${
-                      sprintRunning ? 'bg-emerald-400' : 'bg-sky-500/70'
+                      sprintRunning ? 'bg-emerald-500' : 'bg-indigo-600/70'
                     }`}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Active Scene DOM Analytics */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-                <FileCode2 className="w-3.5 h-3.5" />
-                Scene DOM Telemetry (Rust)
+            {/* Active Scene Metrics */}
+            <div className="bg-zinc-950/70 border border-zinc-800 rounded-md p-2.5 space-y-2">
+              <div className="text-[11px] font-semibold text-zinc-200 flex items-center gap-1.5">
+                <FileCode2 className="w-3.5 h-3.5 text-zinc-400" />
+                Scene Metrics
               </div>
 
               {sceneAnalytics ? (
-                <div className="space-y-1.5">
-                  <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
-                    <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px] tabular-nums">
+                    <div className="bg-zinc-900/90 px-2 py-1.5 rounded border border-zinc-800">
                       <div className="text-zinc-500 text-[10px]">Words</div>
-                      <div className="text-zinc-100 font-bold">
+                      <div className="text-zinc-100 font-semibold">
                         {sceneAnalytics.word_count}
                       </div>
                     </div>
-                    <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+                    <div className="bg-zinc-900/90 px-2 py-1.5 rounded border border-zinc-800">
                       <div className="text-zinc-500 text-[10px]">Sentences</div>
-                      <div className="text-zinc-100 font-bold">
+                      <div className="text-zinc-100 font-semibold">
                         {sceneAnalytics.sentence_count}
                       </div>
                     </div>
-                    <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
-                      <div className="text-zinc-500 text-[10px]">Dialogue %</div>
-                      <div className="text-indigo-300 font-bold">
+                    <div className="bg-zinc-900/90 px-2 py-1.5 rounded border border-zinc-800">
+                      <div className="text-zinc-500 text-[10px]">Dialogue</div>
+                      <div className="text-zinc-100 font-semibold">
                         {sceneAnalytics.dialogue_ratio.toFixed(0)}%
                       </div>
                     </div>
-                    <div className="bg-zinc-900 p-1.5 rounded border border-zinc-800">
+                    <div className="bg-zinc-900/90 px-2 py-1.5 rounded border border-zinc-800">
                       <div className="text-zinc-500 text-[10px]">Avg Tension</div>
-                      <div className="text-orange-400 font-bold">
+                      <div className="text-zinc-100 font-semibold">
                         {sceneAnalytics.avg_tension.toFixed(1)} / 5
                       </div>
                     </div>
@@ -2218,20 +2343,22 @@ export const App: React.FC = () => {
 
                   {/* Block Type Breakdown */}
                   <div className="pt-1.5 border-t border-zinc-800 space-y-1">
-                    <div className="text-[10px] font-mono text-zinc-500">
-                      PARAGRAPH BLOCK DISTRIBUTION:
+                    <div className="text-[10px] font-medium text-zinc-500">
+                      Paragraph Mix
                     </div>
-                    {Object.entries(sceneAnalytics.block_counts).map(
-                      ([type, count]) => (
-                        <div
-                          key={type}
-                          className="flex items-center justify-between text-[11px] font-mono text-zinc-300"
-                        >
-                          <span className="capitalize">{type}</span>
-                          <span className="text-zinc-400">{count}</span>
-                        </div>
-                      )
-                    )}
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-zinc-300 tabular-nums">
+                      {Object.entries(sceneAnalytics.block_counts).map(
+                        ([type, count]) => (
+                          <div
+                            key={type}
+                            className="flex items-center justify-between"
+                          >
+                            <span className="capitalize text-zinc-400 truncate">{type}</span>
+                            <span className="text-zinc-200 font-medium">{count}</span>
+                          </div>
+                        )
+                      )}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -2240,19 +2367,19 @@ export const App: React.FC = () => {
             </div>
 
             {/* Book-Level Summary */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-1.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-400">
-                Entire Book Totals
+            <div className="bg-zinc-950/70 border border-zinc-800 rounded-md p-2.5 space-y-1.5">
+              <div className="text-[11px] font-semibold text-zinc-200">
+                Book Totals
               </div>
-              <div className="flex justify-between font-mono text-[11px]">
-                <span className="text-zinc-400">Total Words:</span>
-                <span className="text-zinc-100 font-bold">
+              <div className="flex justify-between text-[11px] tabular-nums">
+                <span className="text-zinc-400">Total Words</span>
+                <span className="text-zinc-100 font-semibold">
                   {currentBookWords.toLocaleString()}
                 </span>
               </div>
-              <div className="flex justify-between font-mono text-[11px]">
-                <span className="text-zinc-400">Est. Read Time:</span>
-                <span className="text-zinc-100">
+              <div className="flex justify-between text-[11px] tabular-nums">
+                <span className="text-zinc-400">Est. Read Time</span>
+                <span className="text-zinc-200">
                   {Math.max(
                     1,
                     Math.ceil(
@@ -2264,19 +2391,19 @@ export const App: React.FC = () => {
                   min
                 </span>
               </div>
-              <div className="flex justify-between font-mono text-[11px]">
-                <span className="text-zinc-400">Undo Buffer:</span>
-                <span className="text-amber-400">
-                  {undoStack.length} / {MAX_UNDO_STEPS} moves
+              <div className="flex justify-between text-[11px] tabular-nums">
+                <span className="text-zinc-400">Undo History</span>
+                <span className="text-zinc-300">
+                  {undoStack.length} / {MAX_UNDO_STEPS}
                 </span>
               </div>
             </div>
 
             {/* Recent Date/Time Backups Quick List */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded p-3 space-y-2">
+            <div className="bg-zinc-950/70 border border-zinc-800 rounded-md p-2.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                  Recent Date/Time Backups
+                <span className="text-[11px] font-semibold text-zinc-200">
+                  Recent Backups
                 </span>
                 <button
                   onClick={() => {
@@ -2292,20 +2419,20 @@ export const App: React.FC = () => {
                 {(project.saveHistory || []).slice(0, 3).map((bak) => (
                   <div
                     key={bak.id}
-                    className="p-2 rounded bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-2"
+                    className="px-2 py-1.5 rounded bg-zinc-900/90 border border-zinc-800 flex items-center justify-between gap-2"
                   >
                     <div className="truncate">
                       <div className="font-medium text-zinc-200 text-[11px] truncate">
                         {bak.label}
                       </div>
-                      <div className="text-[10px] font-mono text-emerald-400">
+                      <div className="text-[10px] text-zinc-400 tabular-nums">
                         {new Date(bak.timestamp).toLocaleTimeString()} ·{' '}
                         {bak.totalWords}w
                       </div>
                     </div>
                     <button
                       onClick={() => handleRestoreProjectBackup(bak)}
-                      className="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-amber-600/30 text-[10px] text-amber-300 border border-zinc-700 shrink-0"
+                      className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[10px] text-zinc-200 border border-zinc-700 shrink-0 transition"
                     >
                       Restore
                     </button>
@@ -2333,6 +2460,15 @@ export const App: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowShortcutsModal(true)}
+            title="View Keyboard Shortcuts (Ctrl+/)"
+            className="text-zinc-400 hover:text-zinc-100 transition"
+          >
+            Shortcuts (Ctrl+/)
+          </button>
+          <span className="text-zinc-700">|</span>
           <span>
             Undo: {undoStack.length}/{MAX_UNDO_STEPS}
           </span>

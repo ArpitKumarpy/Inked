@@ -245,6 +245,7 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
   );
 
   const [showAllPreviewPages, setShowAllPreviewPages] = useState<boolean>(false);
+  const [previewZoom, setPreviewZoom] = useState<number>(1);
 
   if (!isOpen) return null;
 
@@ -1580,9 +1581,9 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
         </div>
 
         {/* Main Split Body: Left Format & Options, Right Live Preview */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
           {/* Left Column: Export Formats & Configuration */}
-          <div className="w-80 bg-zinc-950/60 border-r border-zinc-800 p-4 overflow-y-auto space-y-4 shrink-0">
+          <div className="w-80 bg-zinc-950/60 border-r border-zinc-800 p-4 overflow-y-auto toolbar-blue-scrollbar space-y-4 shrink-0">
             {/* Project / Manuscript Picker */}
             <div className="space-y-1.5 pb-3 border-b border-zinc-800">
               <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
@@ -2118,9 +2119,9 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
           </div>
 
           {/* Right Column: Live Format Preview + Primary Export Actions */}
-          <div className="flex-1 flex flex-col bg-zinc-900 overflow-hidden">
+          <div className="flex-1 min-h-0 min-w-0 flex flex-col bg-zinc-900 overflow-hidden">
             {/* Preview Subheader */}
-            <div className="px-4 py-2 bg-zinc-950/80 border-b border-zinc-800 flex items-center justify-between">
+            <div className="px-4 py-2 bg-zinc-950/80 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 text-zinc-400 font-mono text-[11px]">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
                 <span>
@@ -2138,17 +2139,56 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
                   </strong>
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-zinc-500">
-                {targetChapters.length} chapters · {totalScenes} scenes ·{' '}
-                {actualSinglePages} single pages · {totalWords.toLocaleString()} words
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-mono text-zinc-500">
+                  {targetChapters.length} chapters · {totalScenes} scenes ·{' '}
+                  {actualSinglePages} single pages · {totalWords.toLocaleString()} words
+                </span>
+                <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded overflow-hidden text-[11px] font-mono">
+                  <button
+                    type="button"
+                    title="Zoom Out Preview"
+                    onClick={() =>
+                      setPreviewZoom((z) =>
+                        Math.max(0.5, Math.round((z - 0.1) * 100) / 100)
+                      )
+                    }
+                    className="px-1.5 py-0.5 hover:bg-zinc-800 text-zinc-300 leading-none"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    title="Reset Preview Zoom to 100%"
+                    onClick={() => setPreviewZoom(1)}
+                    className="px-1.5 py-0.5 hover:bg-zinc-800 text-zinc-200 tabular-nums leading-none"
+                  >
+                    {Math.round(previewZoom * 100)}%
+                  </button>
+                  <button
+                    type="button"
+                    title="Zoom In Preview"
+                    onClick={() =>
+                      setPreviewZoom((z) =>
+                        Math.min(1.25, Math.round((z + 0.1) * 100) / 100)
+                      )
+                    }
+                    className="px-1.5 py-0.5 hover:bg-zinc-800 text-zinc-300 leading-none"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Scrollable Preview Viewport */}
-            <div className="flex-1 overflow-y-auto p-6 bg-zinc-950">
+            <div className="flex-1 min-h-0 min-w-0 overflow-auto p-6 pb-12 bg-zinc-950 toolbar-blue-scrollbar">
               {(selectedFormat === 'print-pdf-book' ||
                 selectedFormat === 'ebook-html') && (
-                <div className="flex flex-col items-center gap-6">
+                <div
+                  style={{ zoom: previewZoom }}
+                  className="w-fit min-w-full flex flex-col items-center gap-6"
+                >
                   {includeTitlePage && (
                     <div
                       data-paper-sheet="true"

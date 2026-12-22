@@ -307,9 +307,9 @@ export const ParagraphDomEditor: React.FC<ParagraphDomEditorProps> = ({
     });
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 text-zinc-100">
+    <div className="flex flex-col h-full min-h-0 min-w-0 bg-zinc-950 text-zinc-100">
       {/* Micro-Level DOM Inspector Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-zinc-900 border-b border-zinc-800 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-zinc-900 border-b border-zinc-800 text-xs shrink-0">
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-indigo-400" />
           <span className="font-mono uppercase tracking-wider text-zinc-200">
@@ -383,7 +383,7 @@ export const ParagraphDomEditor: React.FC<ParagraphDomEditorProps> = ({
       </div>
 
       {/* Main Micro-DOM Block List */}
-      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+      <div className="flex-1 min-h-0 min-w-0 overflow-auto px-6 pt-5 pb-16 space-y-4 toolbar-blue-scrollbar">
         <div className="max-w-4xl mx-auto space-y-3">
           {visibleBlocks.map(({ block, originalIndex }) => {
             const typeMeta =

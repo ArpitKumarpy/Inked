@@ -77,7 +77,7 @@ interface MesoPageWriterProps {
   config: PageLayoutConfig;
   isZenMode?: boolean;
   onToggleZenMode?: () => void;
-  onOpenFileMenu?: () => void;
+  onOpenFileMenu?: (anchorRect?: DOMRect) => void;
   externalFocusBlockId?: string | null;
   onClearExternalFocus?: () => void;
   onUpdateConfig: (next: PageLayoutConfig) => void;
@@ -1026,6 +1026,21 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
     top: number;
     left: number;
   }>({ top: 84, left: 200 });
+  const [showFontSizeMenu, setShowFontSizeMenu] = useState<boolean>(false);
+  const [fontSizeDraft, setFontSizeDraft] = useState<string>(
+    String(config.fontSizePx || 16)
+  );
+  const [fontSizePopoverCoords, setFontSizePopoverCoords] = useState<{
+    top: number;
+    left: number;
+  }>({ top: 108, left: 420 });
+  const [pageZoom, setPageZoom] = useState<number>(1);
+  const [showZoomMenu, setShowZoomMenu] = useState<boolean>(false);
+  const [zoomPopoverCoords, setZoomPopoverCoords] = useState<{
+    top: number;
+    left: number;
+  }>({ top: 76, left: 600 });
+  const pageScrollRef = useRef<HTMLDivElement | null>(null);
   const activeOrnamentId: SceneBreakOrnamentId =
     config.sceneBreakOrnament || 'stars';
   const activeOrnamentGlyph =
@@ -1978,8 +1993,8 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
 
     const handleMouseMove = (e: MouseEvent) => {
       if (draggingAttachment) {
-        const dx = e.clientX - draggingAttachment.startX;
-        const dy = e.clientY - draggingAttachment.startY;
+        const dx = (e.clientX - draggingAttachment.startX) / pageZoom;
+        const dy = (e.clientY - draggingAttachment.startY) / pageZoom;
         const target = sceneAttachments.find(
           (a) => a.id === draggingAttachment.id
         );
@@ -2004,7 +2019,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
           false
         );
       } else if (resizingAttachment) {
-        const dx = e.clientX - resizingAttachment.startX;
+        const dx = (e.clientX - resizingAttachment.startX) / pageZoom;
         const maxW = Math.max(Math.round(trimSpec.widthPx * 2.2), 1400);
         const nextW = Math.max(
           48,
@@ -2040,6 +2055,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
     draggingAttachment,
     resizingAttachment,
     sceneAttachments,
+    pageZoom,
     pageContentWidthPx,
     trimSpec.widthPx,
     trimSpec.heightPx,
@@ -2566,6 +2582,39 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
       ? 'font-sans'
       : 'font-serif';
 
+  // Keyboard shortcuts for Page Zoom (Ctrl+= / Ctrl+- / Ctrl+0)
+  useEffect(() => {
+    const onZoomKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (e.key === '=' || e.key === '+' || e.code === 'NumpadAdd') {
+        e.preventDefault();
+        setPageZoom((z) => Math.min(1.5, Math.round((z + 0.1) * 100) / 100));
+      } else if (e.key === '-' || e.code === 'NumpadSubtract') {
+        e.preventDefault();
+        setPageZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 100) / 100));
+      } else if (e.key === '0' || e.code === 'Numpad0') {
+        e.preventDefault();
+        setPageZoom(1);
+      }
+    };
+    window.addEventListener('keydown', onZoomKeyDown);
+    return () => window.removeEventListener('keydown', onZoomKeyDown);
+  }, []);
+
+  const handleFitPageWidth = () => {
+    const scroller = pageScrollRef.current;
+    if (!scroller) return;
+    const avail = Math.max(280, scroller.clientWidth - 48);
+    const targetWidth =
+      layoutMode === 'spread' ? trimSpec.widthPx * 2 : trimSpec.widthPx;
+    const fit = Math.max(
+      0.5,
+      Math.min(1.5, Math.floor((avail / Math.max(1, targetWidth)) * 100) / 100)
+    );
+    setPageZoom(fit);
+    setShowZoomMenu(false);
+  };
+
   // Viewport Page Virtualization for 100k+ word scenes on 8 GB RAM:
   // Always keep the page containing `focusedBlockId` (or `manualActivePage`) + ±4 neighbor pages mounted.
   const focusedPageObj = pages.find((p) =>
@@ -2576,7 +2625,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
   const isLargeSceneVirtualized = pages.length > 10;
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 text-zinc-100">
+    <div className="flex flex-col h-full min-h-0 min-w-0 bg-zinc-950 text-zinc-100">
       {/* Hidden File Input for Image Attachments (always mounted for Ribbon actions) */}
       <input
         ref={attachmentFileInputRef}
@@ -2588,6 +2637,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
       />
 
       {/* MICROSOFT-STYLE TABBED WRITER RIBBON (Row 1: Compact Tab Strip + Contextual Tools) */}
+      {!isZenMode && (
       <div className="bg-zinc-900 border-b border-zinc-800 shrink-0 select-none relative z-30">
         <div className="flex items-center justify-between gap-2 px-3 min-h-[34px] border-b border-zinc-800/80 text-xs overflow-x-auto toolbar-blue-scrollbar">
           {/* Left: Ribbon Tabs */}
@@ -2596,7 +2646,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
               <button
                 title="File Menu (Open, Save, Export, Import)"
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={onOpenFileMenu}
+                onClick={(e) => onOpenFileMenu(e.currentTarget.getBoundingClientRect())}
                 className="px-3 h-full flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-white hover:bg-zinc-800/50 border-b-2 border-transparent transition whitespace-nowrap"
               >
                 File
@@ -2751,6 +2801,98 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
               )
             )}
 
+            {/* Compact Page Zoom Control */}
+            <div className="flex items-center bg-zinc-800 border border-zinc-700 rounded overflow-hidden text-[11px] shrink-0">
+              <button
+                type="button"
+                title="Zoom Out (Ctrl+-)"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() =>
+                  setPageZoom((z) =>
+                    Math.max(0.5, Math.round((z - 0.1) * 100) / 100)
+                  )
+                }
+                className="px-1.5 py-0.5 hover:bg-zinc-700 text-zinc-300 font-mono leading-none"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                title="Page Zoom (Click for Presets or Fit Width • Ctrl+0 to reset)"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setZoomPopoverCoords({
+                    top: rect.bottom + 6,
+                    left: Math.max(8, Math.min(rect.left - 24, window.innerWidth - 140)),
+                  });
+                  setShowZoomMenu((v) => !v);
+                }}
+                className="px-1.5 py-0.5 hover:bg-zinc-700 text-zinc-200 font-mono tabular-nums leading-none"
+              >
+                {Math.round(pageZoom * 100)}%
+              </button>
+              <button
+                type="button"
+                title="Zoom In (Ctrl++)"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() =>
+                  setPageZoom((z) =>
+                    Math.min(1.5, Math.round((z + 0.1) * 100) / 100)
+                  )
+                }
+                className="px-1.5 py-0.5 hover:bg-zinc-700 text-zinc-300 font-mono leading-none"
+              >
+                +
+              </button>
+            </div>
+
+            {showZoomMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-[80]"
+                  onMouseDown={() => setShowZoomMenu(false)}
+                />
+                <div
+                  style={{
+                    top: zoomPopoverCoords.top,
+                    left: zoomPopoverCoords.left,
+                  }}
+                  className="fixed z-[90] w-32 bg-zinc-900 border border-zinc-700 rounded-md shadow-2xl py-1 text-xs text-zinc-200"
+                >
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={handleFitPageWidth}
+                    className="w-full px-2.5 py-1 text-left text-[11px] font-medium text-indigo-300 hover:bg-zinc-800 border-b border-zinc-800"
+                  >
+                    Fit Width
+                  </button>
+                  {[0.5, 0.75, 0.85, 1, 1.15, 1.25, 1.5].map((z) => (
+                    <button
+                      key={z}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setPageZoom(z);
+                        setShowZoomMenu(false);
+                      }}
+                      className={`w-full px-2.5 py-1 text-left font-mono text-[11px] flex items-center justify-between hover:bg-zinc-800 ${
+                        Math.round(pageZoom * 100) === Math.round(z * 100)
+                          ? 'text-indigo-300 font-semibold bg-zinc-800/60'
+                          : 'text-zinc-200'
+                      }`}
+                    >
+                      <span>{Math.round(z * 100)}%</span>
+                      {Math.round(pageZoom * 100) === Math.round(z * 100) && (
+                        <span className="text-[10px]">✓</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
             <button
               ref={symbolButtonRef}
               title="Insert Literary Symbols (—, –, ⸺, …, “”, «», ⁂, ❦, §), choose Scene Break Ornament, or Polish Scene Typography"
@@ -2763,7 +2905,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
               }`}
             >
               <Sparkles className="w-3 h-3 text-amber-400" />
-              <span className="font-serif">Ω — …</span>
+              <span>+ Symbol</span>
             </button>
 
             {onToggleZenMode && (
@@ -2843,7 +2985,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
                           onUpdateConfig({
                             ...config,
                             fontSizePx: Math.max(
-                              13,
+                              12,
                               (config.fontSizePx || 16) - 1
                             ),
                           })
@@ -2852,16 +2994,113 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
                       >
                         A-
                       </button>
-                      <span className="px-1.5 font-mono text-[11px] text-indigo-300">
-                        {config.fontSizePx || 16}
-                      </span>
+                      {showFontSizeMenu ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const parsed = Number(fontSizeDraft);
+                            if (Number.isFinite(parsed) && parsed > 0) {
+                              onUpdateConfig({
+                                ...config,
+                                fontSizePx: Math.max(12, Math.min(24, Math.round(parsed))),
+                              });
+                            }
+                            setShowFontSizeMenu(false);
+                          }}
+                          className="inline-flex items-center"
+                        >
+                          <input
+                            type="number"
+                            min={12}
+                            max={24}
+                            autoFocus
+                            value={fontSizeDraft}
+                            onFocus={(e) => e.currentTarget.select()}
+                            onChange={(e) => setFontSizeDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') {
+                                setShowFontSizeMenu(false);
+                              }
+                            }}
+                            className="w-9 px-1 py-0.5 bg-zinc-900 border-x border-indigo-500 text-center font-mono text-[11px] text-zinc-100 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          title="Click to type font size or choose a preset (12–24px)"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setFontSizeDraft(String(config.fontSizePx || 16));
+                            setFontSizePopoverCoords({
+                              top: rect.bottom + 6,
+                              left: Math.max(8, Math.min(rect.left - 24, window.innerWidth - 130)),
+                            });
+                            setShowFontSizeMenu(true);
+                          }}
+                          className="px-1.5 py-0.5 hover:bg-zinc-700 font-mono text-[11px] text-indigo-300 tabular-nums cursor-pointer"
+                        >
+                          {config.fontSizePx || 16}
+                        </button>
+                      )}
+                      {showFontSizeMenu && (
+                        <>
+                          <div
+                            className="fixed inset-0 z-[80]"
+                            onMouseDown={() => {
+                              const parsed = Number(fontSizeDraft);
+                              if (Number.isFinite(parsed) && parsed > 0) {
+                                onUpdateConfig({
+                                  ...config,
+                                  fontSizePx: Math.max(12, Math.min(24, Math.round(parsed))),
+                                });
+                              }
+                              setShowFontSizeMenu(false);
+                            }}
+                          />
+                          <div
+                            style={{
+                              top: fontSizePopoverCoords.top,
+                              left: fontSizePopoverCoords.left,
+                            }}
+                            className="fixed z-[90] w-24 bg-zinc-900 border border-zinc-700 rounded-md shadow-2xl py-1 text-xs text-zinc-200"
+                          >
+                            <div className="px-2 py-0.5 text-[10px] font-medium text-zinc-500 border-b border-zinc-800">
+                              Font Size (px)
+                            </div>
+                            {[12, 13, 14, 15, 16, 18, 20, 22, 24].map((sz) => (
+                              <button
+                                key={sz}
+                                type="button"
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => {
+                                  onUpdateConfig({ ...config, fontSizePx: sz });
+                                  setFontSizeDraft(String(sz));
+                                  setShowFontSizeMenu(false);
+                                }}
+                                className={`w-full px-2.5 py-1 text-left font-mono text-[11px] flex items-center justify-between hover:bg-zinc-800 ${
+                                  (config.fontSizePx || 16) === sz
+                                    ? 'text-indigo-300 font-semibold bg-zinc-800/60'
+                                    : 'text-zinc-200'
+                                }`}
+                              >
+                                <span>{sz}px</span>
+                                {(config.fontSizePx || 16) === sz && (
+                                  <span className="text-[10px]">✓</span>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
                       <button
                         title="Increase Font Size"
                         onClick={() =>
                           onUpdateConfig({
                             ...config,
                             fontSizePx: Math.min(
-                              22,
+                              24,
                               (config.fontSizePx || 16) + 1
                             ),
                           })
@@ -3995,6 +4234,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* HELPER BANNER FOR @CHARACTER / #LOCATION INLINE MENTION AUTOCOMPLETE */}
       {mentionQuery && matchingMentionEntries.length > 0 && (
@@ -4202,11 +4442,18 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
       )}
 
       {/* MAIN SCROLLABLE PAGE WORKSPACE (FIXED PHYSICAL PAGE SIZES, MULTI-PAGE BLOCK SLICING) */}
-      <div className="flex-1 overflow-y-auto py-8 px-6 bg-zinc-950 flex flex-col items-center gap-8">
+      <div
+        ref={pageScrollRef}
+        className="flex-1 min-h-0 min-w-0 overflow-auto pt-8 pb-16 px-6 bg-zinc-950 toolbar-blue-scrollbar"
+      >
+        <div
+          style={{ zoom: pageZoom }}
+          className="w-fit min-w-full flex flex-col items-center gap-8"
+        >
         {spreads.map((spread, spreadIdx) => (
           <div
             key={spreadIdx}
-            className="flex flex-wrap justify-center items-stretch shadow-2xl"
+            className="flex flex-nowrap justify-center items-stretch shadow-2xl shrink-0"
           >
             {spread.map((page) => {
               const isVerso = page.side === 'verso';
@@ -4639,6 +4886,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
             })}
           </div>
         ))}
+        </div>
       </div>
 
       {/* FLOATING RIGHT-CLICK CONTEXT MINI-TOOLBOX (Text / Hovered Word & Images) */}

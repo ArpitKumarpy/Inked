@@ -707,7 +707,7 @@ export const BookVisualMapper: React.FC<BookVisualMapperProps> = ({
   });
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 text-zinc-100 select-none">
+    <div className="flex flex-col h-full min-h-0 min-w-0 bg-zinc-950 text-zinc-100 select-none">
       {/* Hidden File Input for Card Image Upload */}
       <input
         ref={fileInputRef}
@@ -1654,7 +1654,7 @@ export const BookVisualMapper: React.FC<BookVisualMapperProps> = ({
         </div>
       ) : subMode === 'directory' ? (
         /* SUB-MODE: CODEX DIRECTORY & LIST VIEW */
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 min-h-0 min-w-0 overflow-auto p-6 pb-16 space-y-6 toolbar-blue-scrollbar">
           {/* Filter & Search Bar */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2061,7 +2061,7 @@ export const BookVisualMapper: React.FC<BookVisualMapperProps> = ({
         />
       ) : (
         /* SUB-MODE B: BOOK CORKBOARD & PACING / TENSION MATRIX */
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+        <div className="flex-1 min-h-0 min-w-0 overflow-auto p-6 pb-16 space-y-8 toolbar-blue-scrollbar">
           <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-xs font-mono uppercase text-zinc-300">
