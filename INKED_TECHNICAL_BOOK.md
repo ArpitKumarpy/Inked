@@ -28,7 +28,8 @@ This book is both an **architectural reference** and a **conceptual explainer** 
 8. [Chapter 8: Multi-Format Publishing Pipeline & Raw Document Importer](#chapter-8-multi-format-publishing-pipeline--raw-document-importer)
 9. [Chapter 9: Desktop Local Storage, Atomic Writes, History & Activity Logs](#chapter-9-desktop-local-storage-atomic-writes-history--activity-logs)
 10. [Chapter 10: Windows Installer Engineering, Packaging & Verification](#chapter-10-windows-installer-engineering-packaging--verification)
-11. [Appendix: Engineering Challenges & Decision Ledger](#appendix-engineering-challenges--decision-ledger)
+11. [Chapter 11: Desktop UX Stabilization, Visual Identity & Production Hardening](#chapter-11-desktop-ux-stabilization-visual-identity--production-hardening)
+12. [Appendix: Engineering Challenges & Decision Ledger](#appendix-engineering-challenges--decision-ledger)
 
 ---
 
@@ -349,7 +350,7 @@ flowchart LR
 Instead of relying on manual clicking alone, Inked validates every release across four fast, deterministic gates:
 
 1. **Strict TypeScript Gate:** `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` — catches type mismatches, schema drift, and dead code statically.
-2. **Node.js Core Engine Suite (`npm test` → `tests/novel_studio.test.mjs`, 8/8 passing):**
+2. **Node.js Core Engine Suite (`npm test` → `app/tests/novel_studio.test.mjs`, 11/11 passing):**
    - **Why on-the-fly `ts.transpileModule` with Node's built-in `node:test`?** Zero Jest/Vitest/Babel configuration overhead; directly tests pure TypeScript engines (`novel.ts`, `bookPaginator.ts`, `imageContourEngine.ts`, `docImporterAndZip.ts`) in under 1 second:
      1. Smart Typography & `polishManuscriptTypography`.
      2. Inline span formatting & WYSIWYG DOM tag preservation.
@@ -359,13 +360,42 @@ Instead of relying on manual clicking alone, Inked validates every release acros
      6. Raw `.doc`/`.docx` narration-only importer.
      7. PNG alpha-contour extraction, dual-side line warping, and all 4 wrap modes.
      8. 1-page export pagination (`spreadView: true` invariance, break symbol detection/upgrade, balanced inline HTML across page splits, and `paginateItemsByUnitBudget`).
-3. **Rust Native Backend Suite (`cargo test --manifest-path src-tauri/Cargo.toml`, 6/6 passing):**
-   - Verifies `sanitize_slug`, `is_valid_ink_json`, `analyze_novel_dom`, `atomic_write_file`, `atomic_write_bytes`, and `test_desktop_data_dirs_and_logs`.
-4. **Build, Installer Smoke Test & ZIP Integrity Gate:**
-   - `npx tauri build --no-bundle` (Vite + Rust release `Inked.exe`).
-   - `rc.exe` + `rustc -O` compilation of `release/Inked-v1.0.0-Setup.exe`.
-   - Live silent install smoke test verifying `Inked.exe`, uninstaller scripts, and `InkedData\{saves, history, logs, exports, logs\installer.log}`.
+     9. Untrusted `.ink` image XSS sanitization (blocking SVG/JS payloads while preserving safe raster images).
+     10. Auto-backup pruning (retaining the latest 5 auto-backups per project while preserving manual checkpoints) and drag-and-drop chapter/scene renumbering.
+     11. WYSIWYG export pagination with layered image attachments, contour wrapping, editor/white paper theme choice, and DOCX `includeImages` + trim size support.
+3. **Rust Native Backend Suite (`cargo test --manifest-path app/src-tauri/Cargo.toml`, 9/9 passing):**
+   - Verifies `sanitize_slug`, `is_valid_ink_json`, `analyze_novel_dom`, `atomic_write_file`, `atomic_write_bytes`, `test_desktop_data_dirs_and_logs`, `test_safe_export_extension_allowlist`, `test_backup_path_traversal_blocked`, and `test_auto_backup_pruning_keeps_last_5_and_preserves_manual`.
+4. **Build, Binary Privacy Audit & ZIP Integrity Gate:**
+   - `npx tauri build --no-bundle` with `[profile.release]` (`strip = true`, `lto = "thin"`, `codegen-units = 1`) and `RUSTFLAGS="--remap-path-prefix=..."` so compiled binaries contain zero developer usernames or local workspace paths (`arpit: 0`, `proj: 0`).
+   - `rc.exe` + `rustc -O -C strip=symbols -C lto=thin --remap-path-prefix=...` compilation of `release/Inked-v1.0.0-Setup.exe` (with `.pdb` debug symbols discarded).
    - Python `zipfile.ZipFile.testzip() == None` verification on `release/Inked-v1.0.0-win64-portable.zip`.
+
+---
+
+## Chapter 11: Desktop UX Stabilization, Visual Identity & Production Hardening
+
+### 11.1 Editorial Visual Redesign & Non-Neon HUD Architecture
+- **The Problem:** Early studio builds suffered from two classic developer-UI pitfalls: overly busy top-bar chrome (redundant `Home`, `File`, `Sprint`, and `Zen` buttons competing for space) and bright neon-cyan/emerald/orange telemetry cards (`SCENE DOM TELEMETRY (RUST)`) that made the workspace feel like a technical dashboard rather than a calm writing studio.
+- **The Solution:**
+  - **True-Centered 3-Column Header (`app/src/App.tsx`):** Switched `<header>` to `grid grid-cols-[1fr_auto_1fr]` with a unified `inked | <Book Title>` pill on the left, dead-center `[ Editor | Micro DOM | Story Canvas ]` switcher, and a streamlined right group (`Saved HH:MM` status pill, `Export`, `Light/Dark`, and the Right Studio Inspector toggle).
+  - **Sleek Editorial Studio Inspector:** Narrowed the right drawer to `w-64`, replaced shouty monospace telemetry jargon with calm `tabular-nums` cards (**Session & Sprint**, **Scene Metrics**, **Book Totals**, **Recent Backups**), and preserved all Tailwind surface tokens so **Warm Editorial Light Mode** (`#ede6d6` / `#f4efe4` off-white surfaces with creamish-brown `#c4b281` / `#62471e` controls in `app/src/index.css`) stays consistent across both themes.
+  - **Anchored Ribbon Popovers & Editable Font Size:** Clicking `File` in the Ribbon anchors the menu directly beneath the tab (`getBoundingClientRect()`) with an outside-click dismiss backdrop, and clicking the font size number (`16`) turns it into a direct numeric input (`12–24px`) paired with a preset dropdown.
+
+### 11.2 Desktop Viewport Containment, Independent Scrolling & Adjustable Page Zoom
+- **The Problem (Real User Feedback `UX-02` / `UX-03`):** On `1280×720` and `1366×768` desktop screens—especially in `8.5" × 11"` trim or **2-Page Book Spread** mode—`overflow-y-auto` clipped wide spreads horizontally, missing `min-h-0 min-w-0` on flex ancestors allowed wide canvases to squeeze or clip the bottom of the workspace, and `flex-wrap` broke 2-page spreads onto separate rows.
+- **The Solution & Why:**
+  - **Flex Containment Chain:** Added `min-h-0 min-w-0` across the 3-pane flex row, `<main>`, workspace wrappers, `MesoPageWriter`, `ParagraphDomEditor`, `BookVisualMapper`, and `BookExportModal` so every workspace stays strictly bounded inside the desktop viewport with `pb-16` bottom breathing room.
+  - **Centered-When-Fits, Scrollable-When-Wide (`w-fit min-w-full`):** Wrapped `flex-nowrap` page spreads inside `overflow-auto toolbar-blue-scrollbar` with an inner `w-fit min-w-full flex flex-col items-center`. Unlike naive `items-center` on a scroll container (which pushes left overflow into unreachable negative coordinates), `w-fit min-w-full` centers pages cleanly with **zero unnecessary horizontal scrollbar** when they fit, and provides a full left-to-right bottom scrollbar whenever a wide trim or 2-page spread overflows.
+  - **Adjustable Page Zoom (`50%–150%` + `Fit Width`):** Added `[ − | 100% | + ]` controls (plus `Ctrl+=` / `Ctrl+-` / `Ctrl+0`) in `MesoPageWriter.tsx` and Live Export Preview zoom (`50%–125%`) in `BookExportModal.tsx`. Scaling via CSS `zoom` updates layout scrollbars automatically without altering trim specs or pagination breaks, and image drag/resize deltas divide by `pageZoom` so pointer tracking stays 1:1.
+
+### 11.3 Live Autosave Indicator, True Zen Mode & Keyboard Shortcuts
+- **Live Save Confidence:** Tracked `autosaveState` (`saving` / `saved` / `error`) and `lastSavedTimeLabel` across the 300ms debounced autosave cycle, surfacing a quiet top-bar status pill (`Saving…` → `Saved HH:MM`).
+- **True Distraction-Free Zen Mode (`Alt+Z`):** Entering Zen Mode now hides the Ribbon toolbar in addition to the header, sidebars, and footer, leaving only the physical paper sheet and an auto-dimming (`opacity-45 hover:opacity-100`) bottom-right Zen pill with live save state, sprint timer, goal progress, and `Exit Zen (Esc)`.
+- **Desktop Power-User Shortcuts:** Added `Ctrl+\` (toggle Left Manuscript Sidebar), `Ctrl+Shift+\` (toggle Right Studio Inspector), and `Ctrl+/` (2-column Keyboard Shortcuts quick reference modal).
+
+### 11.4 Production Repository Layout & Security Hardening
+- **Clean Two-Folder Repository Layout:** Separated source code (`app/`), standalone Windows deliverables (`release/Inked-v1.0.0-Setup.exe` and `release/Inked-v1.0.0-win64-portable.zip`), and documentation (`INKED_TECHNICAL_BOOK.md`, `README.md`, `SECURITY.md`, `LICENSE`) at the repository root.
+- **Zero-AI, Local-First Security Posture:** Strict CSP, atomic disk writes, path-confined backup reads (`test_backup_path_traversal_blocked`), export extension allowlists, SVG/JS image XSS sanitization, ZIP bomb decompression limits, and stripped/path-remapped release binaries containing zero local machine paths.
 
 ---
 
@@ -381,3 +411,5 @@ Instead of relying on manual clicking alone, Inked validates every release acros
 | **Story Bible vs. Whiteboard Canvas duplication** | Two parallel editors mutated separate arrays with overlapping character/location metadata. | Unified both views inside `BookVisualMapper.tsx` via `syncCanvasNodesWithBible` with instant Canvas/Directory switching and expandable long-note cards. |
 | **First-launch library race on desktop** | `useState` initializer called `saveProjectsLibraryToIDB(seeded)` before async `load_desktop_library` finished. | Removed side-effect write from synchronous initializer so `load_desktop_library` hydrates first on desktop startup without being overwritten. |
 | **Writable `InkedData` inside installed folder on Windows** | Installing into `C:\Program Files` blocks non-admin writes; hardcoded `F:\novels` broke on other PCs. | Built per-user `Inked-v1.0.0-Setup.exe` defaulting to `%LOCALAPPDATA%\Inked`, added real NTFS write probing (`probe_dir_writable`), eliminated hardcoded `F:\` paths, and added native Browse/Storage Relocation dialogs. |
+| **Writing workspace clipping on narrower desktop screens** | `overflow-y-auto` hid horizontal overflow, flex ancestors lacked `min-h-0 min-w-0`, and `flex-wrap` broke 2-page spreads. | Enforced `min-h-0 min-w-0` across all layout containers, switched to `overflow-auto` with `w-fit min-w-full` + `flex-nowrap` spreads, and added `50%–150%` + `Fit Width` page zoom with zoom-scaled image dragging. |
+| **Build-machine path leakage in release `.exe` binaries** | Default Cargo/rustc panic strings and debug info embed local workspace and user profile paths. | Enabled `[profile.release]` symbol stripping + thin LTO and `--remap-path-prefix` for both `Inked.exe` and `Inked-v1.0.0-Setup.exe`, verified with an automated binary PII scan (`arpit: 0`, `proj: 0`). |
