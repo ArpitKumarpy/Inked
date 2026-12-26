@@ -203,11 +203,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
   return (
     <div
       data-home-launcher="true"
-      className={`flex h-screen w-screen font-sans select-none overflow-hidden transition-colors ${
-        isLight
+      className={`flex h-screen w-screen font-sans select-none overflow-hidden transition-colors ${isLight
           ? 'bg-[#cfc7b2] text-[#473504]'
           : 'bg-[#1c1c1c] text-[#e1e1e1]'
-      }`}
+        }`}
     >
       {/* Hidden File Input for Opening .ink Projects */}
       <input
@@ -220,19 +219,17 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
 
       {/* LEFT SLIM ICON SIDEBAR (Figma 7:150 Light & 19:39 Dark) */}
       <aside
-        className={`relative z-20 w-[44px] shadow-[8px_4px_4px_0px_rgba(0,0,0,0.25)] flex flex-col items-center justify-between py-5 shrink-0 transition-colors ${
-          isLight ? 'bg-[#473504]' : 'bg-[#201f1f]'
-        }`}
+        className={`relative z-20 w-[44px] shadow-[8px_4px_4px_0px_rgba(0,0,0,0.25)] flex flex-col items-center justify-between py-5 shrink-0 transition-colors ${isLight ? 'bg-[#473504]' : 'bg-[#201f1f]'
+          }`}
       >
         <div className="flex flex-col items-center gap-3.5">
           <button
             title="Open Active Project Workspace"
             onClick={onContinueLastProject}
-            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${
-              isLight
+            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${isLight
                 ? 'bg-[#c4b281] hover:bg-[#d3c295] text-[#473504]'
                 : 'bg-[#343437] hover:bg-[#444449] text-[#e1e1e1]'
-            }`}
+              }`}
           >
             <BookOpen className="w-[14px] h-[14px]" />
           </button>
@@ -240,15 +237,14 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
           <button
             title="Search Recent Manuscripts"
             onClick={() => setShowSearchFilter((prev) => !prev)}
-            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${
-              showSearchFilter
+            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${showSearchFilter
                 ? isLight
                   ? 'bg-[#c4b281] text-[#473504] border border-[#eeddb0]'
                   : 'bg-[#152541] text-[#0a69b8] border border-[#0a69b8]'
                 : isLight
-                ? 'text-[#c4b281] hover:text-[#eeddb0] hover:bg-[#62471e]'
-                : 'text-zinc-400 hover:text-[#e1e1e1] hover:bg-[#343437]/70'
-            }`}
+                  ? 'text-[#c4b281] hover:text-[#eeddb0] hover:bg-[#62471e]'
+                  : 'text-zinc-400 hover:text-[#e1e1e1] hover:bg-[#343437]/70'
+              }`}
           >
             <Search className="w-[14px] h-[14px]" />
           </button>
@@ -256,15 +252,14 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
           <button
             title="Projects & History"
             onClick={() => setShowHistoryDrawer((prev) => !prev)}
-            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${
-              showHistoryDrawer
+            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${showHistoryDrawer
                 ? isLight
                   ? 'bg-[#c4b281] text-[#473504] border border-[#eeddb0]'
                   : 'bg-[#152541] text-[#0a69b8] border border-[#0a69b8]'
                 : isLight
-                ? 'text-[#c4b281] hover:text-[#eeddb0] hover:bg-[#62471e]'
-                : 'text-zinc-400 hover:text-[#e1e1e1] hover:bg-[#343437]/70'
-            }`}
+                  ? 'text-[#c4b281] hover:text-[#eeddb0] hover:bg-[#62471e]'
+                  : 'text-zinc-400 hover:text-[#e1e1e1] hover:bg-[#343437]/70'
+              }`}
           >
             <Clock className="w-[14px] h-[14px]" />
           </button>
@@ -279,11 +274,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                   : 'Switch to Warm Parchment Light Theme'
               }
               onClick={onToggleUiTheme}
-              className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${
-                isLight
+              className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${isLight
                   ? 'text-[#c4b281] hover:text-[#eeddb0] hover:bg-[#62471e]'
                   : 'text-[#eab308] hover:bg-[#343437]/70'
-              }`}
+                }`}
             >
               {isLight ? (
                 <Moon className="w-[15px] h-[15px]" />
@@ -295,11 +289,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
           <button
             title="Studio Settings & Desktop Storage"
             onClick={() => setShowSettingsModal(true)}
-            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${
-              isLight
+            className={`w-[24px] h-[24px] rounded-[3px] flex items-center justify-center transition ${isLight
                 ? 'text-[#c4b281] hover:text-[#eeddb0] hover:bg-[#62471e]'
                 : 'text-zinc-400 hover:text-[#e1e1e1] hover:bg-[#343437]/70'
-            }`}
+              }`}
           >
             <Settings className="w-[15px] h-[15px]" />
           </button>
@@ -352,27 +345,24 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
               />
               <span
                 style={{ fontFamily: "'Borel', cursive" }}
-                className={`text-[64px] leading-none tracking-tight select-none ${
-                  isLight ? 'text-[#473504]' : 'text-[#e1e1e1]'
-                }`}
+                className={`text-[64px] leading-none tracking-tight select-none ${isLight ? 'text-[#473504]' : 'text-[#e1e1e1]'
+                  }`}
               >
                 inked
               </span>
             </div>
             <div
-              className={`mt-1 mr-1 inline-flex items-center justify-center px-2.5 h-[19px] rounded-[10px] border ${
-                isLight
+              className={`mt-1 mr-1 inline-flex items-center justify-center px-2.5 h-[19px] rounded-[10px] border ${isLight
                   ? 'bg-[#c4b281] border-[#473504]'
                   : 'bg-[#152541] border-[#0a69b8]'
-              }`}
+                }`}
             >
               <span
                 style={{ fontFamily: "'Chivo Mono', monospace" }}
-                className={`text-[10px] leading-none tracking-wide ${
-                  isLight ? 'text-[#473504]' : 'text-[#0a69b8]'
-                }`}
+                className={`text-[10px] leading-none tracking-wide ${isLight ? 'text-[#473504]' : 'text-[#0a69b8]'
+                  }`}
               >
-                v1.0.0
+                v1.5.0
               </span>
             </div>
           </div>
@@ -382,11 +372,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
             <button
               onClick={() => setShowNewProjectModal(true)}
               style={{ fontFamily: "'Chivo', sans-serif" }}
-              className={`w-full h-[46px] rounded-[6px] shadow-[inset_0px_4px_4px_0px_rgba(0,0,0,0.25)] text-[13px] tracking-[-0.3px] flex items-center justify-center gap-2 transition ${
-                isLight
+              className={`w-full h-[46px] rounded-[6px] shadow-[inset_0px_4px_4px_0px_rgba(0,0,0,0.25)] text-[13px] tracking-[-0.3px] flex items-center justify-center gap-2 transition ${isLight
                   ? 'bg-[#c4b281] hover:bg-[#cbb98a] active:bg-[#b5a270] text-black'
                   : 'bg-[#0a69b8] hover:bg-[#1078cf] active:bg-[#085ba0] text-[#e1e1e1]'
-              }`}
+                }`}
             >
               <Edit3 className="w-[16px] h-[16px]" />
               <span>Start a New Project</span>
@@ -397,11 +386,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                 onClick={() => setShowHistoryDrawer((prev) => !prev)}
                 style={{ fontFamily: "'Chivo', sans-serif" }}
                 title="View all saved projects and backup history"
-                className={`h-[72px] px-1.5 rounded-[3px] border shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] text-[10.5px] leading-[12px] tracking-[-0.3px] flex flex-col items-center justify-center gap-1.5 text-center transition ${
-                  isLight
+                className={`h-[72px] px-1.5 rounded-[3px] border shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] text-[10.5px] leading-[12px] tracking-[-0.3px] flex flex-col items-center justify-center gap-1.5 text-center transition ${isLight
                     ? 'bg-[#62471e] hover:bg-[#725324] border-[#473504] text-[#e1e1e1]'
                     : 'bg-[#323131] hover:bg-[#3d3c3c] border-[#0d426e] hover:border-[#1a68ab] text-[#e1e1e1]'
-                }`}
+                  }`}
               >
                 <Clock className="w-[16px] h-[16px] shrink-0" />
                 <span>projects &amp; history</span>
@@ -425,11 +413,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                 }}
                 style={{ fontFamily: "'Chivo', sans-serif" }}
                 title="Open an existing .ink manuscript file from your computer"
-                className={`h-[72px] px-1.5 rounded-[3px] border shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] text-[10.5px] leading-[12px] tracking-[-0.3px] flex flex-col items-center justify-center gap-1.5 text-center transition ${
-                  isLight
+                className={`h-[72px] px-1.5 rounded-[3px] border shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] text-[10.5px] leading-[12px] tracking-[-0.3px] flex flex-col items-center justify-center gap-1.5 text-center transition ${isLight
                     ? 'bg-[#62471e] hover:bg-[#725324] border-[#473504] text-[#e1e1e1]'
                     : 'bg-[#323131] hover:bg-[#3d3c3c] border-[#0d426e] hover:border-[#1a68ab] text-[#e1e1e1]'
-                }`}
+                  }`}
               >
                 <Folder className="w-[17px] h-[17px] shrink-0" />
                 <span>open .ink from desktop</span>
@@ -445,11 +432,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                 }}
                 style={{ fontFamily: "'Chivo', sans-serif" }}
                 title="Import paragraphs from a .doc, .docx, .txt, or .md manuscript"
-                className={`h-[72px] px-1.5 rounded-[3px] border shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25),inset_0px_4px_6px_1px_rgba(0,0,0,0.25)] text-[10px] leading-[12px] tracking-[-0.3px] flex flex-col items-center justify-center gap-1 text-center transition ${
-                  isLight
+                className={`h-[72px] px-1.5 rounded-[3px] border shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25),inset_0px_4px_6px_1px_rgba(0,0,0,0.25)] text-[10px] leading-[12px] tracking-[-0.3px] flex flex-col items-center justify-center gap-1 text-center transition ${isLight
                     ? 'bg-[#908159] hover:bg-[#9e8e64] border-[#62471e] text-[#e1e1e1]'
                     : 'bg-[#be994e] hover:bg-[#cca65a] border-[#62471e] text-[#e1e1e1]'
-                }`}
+                  }`}
               >
                 <FileText className="w-[15px] h-[15px] shrink-0" />
                 <span>import .doc/.docx manuscript</span>
@@ -474,9 +460,8 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
           {showSearchFilter && (
             <div className="relative w-[416px] max-w-full mt-4">
               <Search
-                className={`w-3.5 h-3.5 absolute left-2.5 top-2 ${
-                  isLight ? 'text-[#62471e]' : 'text-zinc-400'
-                }`}
+                className={`w-3.5 h-3.5 absolute left-2.5 top-2 ${isLight ? 'text-[#62471e]' : 'text-zinc-400'
+                  }`}
               />
               <input
                 type="text"
@@ -485,20 +470,18 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter projects by title, genre, or path..."
                 style={{ fontFamily: "'Chivo Mono', monospace" }}
-                className={`w-full rounded-[3px] border pl-8 pr-7 py-1.5 text-[11px] focus:outline-none ${
-                  isLight
+                className={`w-full rounded-[3px] border pl-8 pr-7 py-1.5 text-[11px] focus:outline-none ${isLight
                     ? 'bg-[#e2d2b0] border-[#62471e] text-[#473504] placeholder:text-[#62471e]/70 focus:border-[#473504]'
                     : 'bg-[#201f1f] border-[#403e3e] text-[#e1e1e1] focus:border-[#0a69b8]'
-                }`}
+                  }`}
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className={`absolute right-2 top-1.5 ${
-                    isLight
+                  className={`absolute right-2 top-1.5 ${isLight
                       ? 'text-[#62471e] hover:text-[#473504]'
                       : 'text-zinc-400 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -509,25 +492,22 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
           {/* Project History Drawer (When "projects & history" or sidebar Clock is active) */}
           {showHistoryDrawer && (
             <div
-              className={`w-[416px] max-w-full mt-4 rounded-[3px] border shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] p-3 space-y-2 text-xs ${
-                isLight
+              className={`w-[416px] max-w-full mt-4 rounded-[3px] border shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] p-3 space-y-2 text-xs ${isLight
                   ? 'bg-[#a18151] border-[#473504] text-[#eeddb0]'
                   : 'bg-[#201f1f] border-[#403e3e] text-[#e1e1e1]'
-              }`}
+                }`}
             >
               <div
-                className={`flex items-center justify-between border-b pb-1.5 ${
-                  isLight ? 'border-[#62471e]' : 'border-[#323131]'
-                }`}
+                className={`flex items-center justify-between border-b pb-1.5 ${isLight ? 'border-[#62471e]' : 'border-[#323131]'
+                  }`}
               >
                 <span
                   style={{ fontFamily: "'Chivo Mono', monospace" }}
                   className="text-[11px] flex items-center gap-1.5"
                 >
                   <Clock
-                    className={`w-3.5 h-3.5 ${
-                      isLight ? 'text-[#473504]' : 'text-[#0a69b8]'
-                    }`}
+                    className={`w-3.5 h-3.5 ${isLight ? 'text-[#473504]' : 'text-[#0a69b8]'
+                      }`}
                   />
                   all projects ({sortedProjects.length})
                 </span>
@@ -550,11 +530,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                     <div
                       key={proj.id}
                       onClick={() => onOpenProject(proj.id, 'page')}
-                      className={`p-2 rounded-[2px] border flex items-center justify-between gap-2 cursor-pointer transition ${
-                        isLight
+                      className={`p-2 rounded-[2px] border flex items-center justify-between gap-2 cursor-pointer transition ${isLight
                           ? 'bg-[#62471e] hover:bg-[#473504] border-[#473504]'
                           : 'bg-[#1c1c1c] hover:bg-[#2a2929] border-[#323131]'
-                      }`}
+                        }`}
                     >
                       <div className="min-w-0">
                         <div className="text-[11px] text-[#eeddb0] truncate font-medium">
@@ -562,9 +541,8 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                         </div>
                         <div
                           style={{ fontFamily: "'Chivo Mono', monospace" }}
-                          className={`text-[9px] ${
-                            isLight ? 'text-[#cebf92]' : 'text-[#a1a1aa]'
-                          }`}
+                          className={`text-[9px] ${isLight ? 'text-[#cebf92]' : 'text-[#a1a1aa]'
+                            }`}
                         >
                           {proj.chapters.length} ch · {wds.toLocaleString()} wds ·{' '}
                           {backupsCount} backups · {formatRelativeTime(proj.lastSavedAt)}
@@ -572,9 +550,8 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                       </div>
                       <span
                         style={{ fontFamily: "'Chivo Mono', monospace" }}
-                        className={`text-[9px] shrink-0 ${
-                          isLight ? 'text-[#e2d2b0]' : 'text-[#38bdf8]'
-                        }`}
+                        className={`text-[9px] shrink-0 ${isLight ? 'text-[#e2d2b0]' : 'text-[#38bdf8]'
+                          }`}
                       >
                         open →
                       </span>
@@ -589,9 +566,8 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
           <div className="w-[416px] max-w-full mt-8 space-y-3">
             <div
               style={{ fontFamily: "'Chivo Mono', monospace" }}
-              className={`text-[12.5px] ${
-                isLight ? 'text-[#62471e]' : 'text-[#e1e1e1]'
-              }`}
+              className={`text-[12.5px] ${isLight ? 'text-[#62471e]' : 'text-[#e1e1e1]'
+                }`}
             >
               recent projects
             </div>
@@ -599,11 +575,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
             {visibleProjects.length === 0 ? (
               <div
                 style={{ fontFamily: "'Chivo Mono', monospace" }}
-                className={`rounded-[2px] border p-4 text-center text-[11px] ${
-                  isLight
+                className={`rounded-[2px] border p-4 text-center text-[11px] ${isLight
                     ? 'bg-[#a18151] border-[#403e3e] text-[#eeddb0]'
                     : 'bg-[#201f1f] border-[#403e3e] text-[#a1a1aa]'
-                }`}
+                  }`}
               >
                 No matching projects found.
               </div>
@@ -625,38 +600,34 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                       key={proj.id}
                       onClick={() => onOpenProject(proj.id, 'page')}
                       style={{ fontFamily: "'Chivo Mono', monospace" }}
-                      className={`group relative rounded-[2px] border shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] px-3.5 py-2.5 min-h-[96px] flex flex-col justify-between cursor-pointer transition ${
-                        isLight
+                      className={`group relative rounded-[2px] border shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] px-3.5 py-2.5 min-h-[96px] flex flex-col justify-between cursor-pointer transition ${isLight
                           ? 'bg-[#a18151] hover:bg-[#957649] border-[#403e3e] hover:border-[#473504]'
                           : 'bg-[#201f1f] hover:bg-[#272626] border-[#403e3e] hover:border-[#0a69b8]'
-                      }`}
+                        }`}
                     >
                       <div className="min-w-0">
                         <div
-                          className={`text-[12px] leading-[15px] truncate ${
-                            isLight
+                          className={`text-[12px] leading-[15px] truncate ${isLight
                               ? 'text-[#eeddb0] group-hover:text-white'
                               : 'text-[#c4c1c1] group-hover:text-white'
-                          }`}
+                            }`}
                           title={proj.title}
                         >
                           {proj.title}
                         </div>
                         <div className="mt-1.5">
                           <span
-                            className={`inline-block px-1.5 py-[1.5px] rounded-[4px] border text-[8.5px] leading-[11px] ${
-                              isLight
+                            className={`inline-block px-1.5 py-[1.5px] rounded-[4px] border text-[8.5px] leading-[11px] ${isLight
                                 ? 'bg-[#323131] border-[#484848] text-[#cebf92]'
                                 : 'bg-[#323131] border-[#423838] text-[#e1e1e1]'
-                            }`}
+                              }`}
                           >
                             {proj.genre || 'Novel'}
                           </span>
                         </div>
                         <div
-                          className={`mt-1.5 text-[8.5px] leading-[11px] truncate ${
-                            isLight ? 'text-[#cebf92]' : 'text-[#e1e1e1]/85'
-                          }`}
+                          className={`mt-1.5 text-[8.5px] leading-[11px] truncate ${isLight ? 'text-[#cebf92]' : 'text-[#e1e1e1]/85'
+                            }`}
                           title={displayPath}
                         >
                           {displayPath}
@@ -674,20 +645,18 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                             {words.toLocaleString()}
                           </span>{' '}
                           <span
-                            className={`text-[10px] ${
-                              isLight ? 'text-[#cebf92]' : 'text-[#e1e1e1]/80'
-                            }`}
+                            className={`text-[10px] ${isLight ? 'text-[#cebf92]' : 'text-[#e1e1e1]/80'
+                              }`}
                           >
                             words
                           </span>
                         </div>
                         {isActive && (
                           <span
-                            className={`px-2 py-[2px] rounded-[4px] border text-[8px] leading-none shrink-0 ${
-                              isLight
+                            className={`px-2 py-[2px] rounded-[4px] border text-[8px] leading-none shrink-0 ${isLight
                                 ? 'bg-[#c4b281] border-[#62471e] text-[#473504]'
                                 : 'bg-[#152541] border-[#0a69b8] text-[#e1e1e1]'
-                            }`}
+                              }`}
                           >
                             Active
                           </span>
@@ -706,11 +675,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                             onClick={() =>
                               onOpenExportPublisher(proj.id, 'print-pdf-book')
                             }
-                            className={`px-2 py-[3px] rounded-[3px] border text-[9px] leading-none flex items-center gap-1 transition ${
-                              isLight
+                            className={`px-2 py-[3px] rounded-[3px] border text-[9px] leading-none flex items-center gap-1 transition ${isLight
                                 ? 'bg-[#473504] hover:bg-[#332502] border-[#c4b281] text-[#eeddb0]'
                                 : 'bg-[#152541] hover:bg-[#0a69b8] border-[#0a69b8] text-[#e1e1e1]'
-                            }`}
+                              }`}
                           >
                             <BookOpen className="w-2.5 h-2.5 shrink-0" />
                             <span>Publish</span>
@@ -719,11 +687,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                             type="button"
                             title="Clone Project as a New Independent Copy"
                             onClick={() => onDuplicateProject(proj.id)}
-                            className={`px-2 py-[3px] rounded-[3px] border text-[9px] leading-none flex items-center gap-1 transition ${
-                              isLight
+                            className={`px-2 py-[3px] rounded-[3px] border text-[9px] leading-none flex items-center gap-1 transition ${isLight
                                 ? 'bg-[#62471e] hover:bg-[#473504] border-[#473504] text-[#eeddb0]'
                                 : 'bg-[#323131] hover:bg-[#424040] border-[#484848] text-[#e1e1e1]'
-                            }`}
+                              }`}
                           >
                             <Copy className="w-2.5 h-2.5 shrink-0" />
                             <span>Clone</span>
@@ -734,11 +701,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                             type="button"
                             title="Delete Project from Library"
                             onClick={() => setPendingDeleteProject(proj)}
-                            className={`p-1 rounded-[3px] border shrink-0 transition ${
-                              isLight
+                            className={`p-1 rounded-[3px] border shrink-0 transition ${isLight
                                 ? 'bg-[#62471e] hover:bg-rose-900 border-[#473504] text-[#eeddb0] hover:text-white'
                                 : 'bg-[#323131] hover:bg-rose-950/90 border-[#484848] hover:border-rose-500/70 text-[#8c8c96] hover:text-rose-300'
-                            }`}
+                              }`}
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -753,9 +719,8 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
             {/* Showing X/Y show more > Footer (Figma 7:182 & 19:13) */}
             <div
               style={{ fontFamily: "'Chivo Mono', monospace" }}
-              className={`flex items-center justify-end gap-1.5 text-[10.5px] ${
-                isLight ? 'text-[#62471e]' : 'text-[#e1e1e1]'
-              }`}
+              className={`flex items-center justify-end gap-1.5 text-[10.5px] ${isLight ? 'text-[#62471e]' : 'text-[#e1e1e1]'
+                }`}
             >
               <span>
                 Showing {visibleProjects.length}/{filteredProjects.length}
@@ -764,11 +729,10 @@ export const HomeLauncherScreen: React.FC<HomeLauncherScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAllProjects((prev) => !prev)}
-                  className={`transition ${
-                    isLight
+                  className={`transition ${isLight
                       ? 'text-[#473504] hover:text-black underline-offset-2 hover:underline'
                       : 'text-[#e1e1e1] hover:text-[#38bdf8]'
-                  }`}
+                    }`}
                 >
                   {showAllProjects ? 'show less' : 'show more >'}
                 </button>

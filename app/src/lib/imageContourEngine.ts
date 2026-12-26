@@ -521,7 +521,7 @@ export interface WarpedLineSegment {
 
 let sharedMeasureCtx: CanvasRenderingContext2D | null = null;
 
-function measureTextWidthInFont(
+export function measureTextWidthInFont(
   text: string,
   fontCss: string | undefined,
   fallbackPxPerChar: number

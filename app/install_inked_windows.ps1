@@ -1,5 +1,5 @@
-# =============================================================================
-# Inked v1.0.0 — Desktop Novel Writing & Manuscript Studio
+﻿# =============================================================================
+# Inked v1.5.0 — Desktop Novel Writing & Manuscript Studio
 # Per-User Windows Installer: Initializes InkedData Folders, .ink Association,
 # Desktop + Start Menu Shortcuts & Uninstaller Entry
 # =============================================================================
@@ -20,7 +20,8 @@ if (-not (Test-Path $SourceExe)) {
 
 if ([string]::IsNullOrWhiteSpace($InstallDir)) {
     $TargetDir = if ($PortableInPlace) { $SourceDir } else { Join-Path $env:LOCALAPPDATA "Inked" }
-} else {
+}
+else {
     $TargetDir = $InstallDir
 }
 
@@ -76,7 +77,7 @@ $ShortcutPath = Join-Path $StartMenuDir "Programs\Inked Novel Studio.lnk"
 $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = $TargetExe
 $Shortcut.WorkingDirectory = $TargetDir
-$Shortcut.Description = "Inked v1.0.0 — Desktop Novel Writing & Manuscript Studio"
+$Shortcut.Description = "Inked v1.5.0 — Desktop Novel Writing & Manuscript Studio"
 $Shortcut.IconLocation = if (Test-Path $TargetIcon) { $TargetIcon } else { "$TargetExe,0" }
 $Shortcut.Save()
 
@@ -85,7 +86,7 @@ $DesktopLnk = Join-Path $DesktopDir "Inked.lnk"
 $DeskShortcut = $WshShell.CreateShortcut($DesktopLnk)
 $DeskShortcut.TargetPath = $TargetExe
 $DeskShortcut.WorkingDirectory = $TargetDir
-$DeskShortcut.Description = "Inked v1.0.0 — Desktop Novel Writing & Manuscript Studio"
+$DeskShortcut.Description = "Inked v1.5.0 — Desktop Novel Writing & Manuscript Studio"
 $DeskShortcut.IconLocation = if (Test-Path $TargetIcon) { $TargetIcon } else { "$TargetExe,0" }
 $DeskShortcut.Save()
 

@@ -1,6 +1,6 @@
 [package]
 name = "inked"
-version = "1.0.0"
+version = "1.5.0"
 description = "Local-first Novel Writing, DOM & Visual Planning Desktop App"
 authors = ["Inked Studio"]
 edition = "2021"

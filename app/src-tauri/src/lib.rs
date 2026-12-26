@@ -209,8 +209,7 @@ fn resolve_desktop_paths() -> DesktopPaths {
                 let custom_dir = PathBuf::from(trimmed);
                 if probe_dir_writable(&custom_dir) {
                     let is_custom = custom_dir != default_data_dir;
-                    let paths =
-                        build_desktop_paths_for_root(install_dir, custom_dir, is_custom);
+                    let paths = build_desktop_paths_for_root(install_dir, custom_dir, is_custom);
                     migrate_legacy_root_data(&paths);
                     return paths;
                 }
@@ -268,7 +267,12 @@ fn utc_date_and_timestamp() -> (String, String) {
     (date_str, ts_str)
 }
 
-fn write_log_to_dir(logs_dir: &Path, level: &str, category: &str, message: &str) -> Result<(), String> {
+fn write_log_to_dir(
+    logs_dir: &Path,
+    level: &str,
+    category: &str,
+    message: &str,
+) -> Result<(), String> {
     fs::create_dir_all(logs_dir)
         .map_err(|e| format!("Failed to create logs dir {:?}: {}", logs_dir, e))?;
     let (date_str, ts_str) = utc_date_and_timestamp();
@@ -541,7 +545,10 @@ fn save_desktop_settings(content: String) -> Result<String, String> {
         &paths,
         "INFO",
         "settings",
-        &format!("Updated desktop config {}", paths.config_file.to_string_lossy()),
+        &format!(
+            "Updated desktop config {}",
+            paths.config_file.to_string_lossy()
+        ),
     );
     Ok(paths.config_file.to_string_lossy().to_string())
 }
@@ -588,7 +595,14 @@ fn read_studio_logs(max_lines: Option<usize>) -> Result<Vec<String>, String> {
     log_files.sort();
 
     let mut lines: Vec<String> = Vec::new();
-    for file in log_files.iter().rev().take(4).collect::<Vec<_>>().into_iter().rev() {
+    for file in log_files
+        .iter()
+        .rev()
+        .take(4)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+    {
         if let Ok(content) = fs::read_to_string(file) {
             for line in content.lines() {
                 if !line.trim().is_empty() {
@@ -677,11 +691,18 @@ fn write_physical_backup(
         &paths,
         "INFO",
         "history",
-        &format!("Recorded checkpoint '{}' -> {}", label, target.to_string_lossy()),
+        &format!(
+            "Recorded checkpoint '{}' -> {}",
+            label,
+            target.to_string_lossy()
+        ),
     );
 
     let meta = fs::metadata(&target).ok();
-    let size_bytes = meta.as_ref().map(|m| m.len()).unwrap_or(content.len() as u64);
+    let size_bytes = meta
+        .as_ref()
+        .map(|m| m.len())
+        .unwrap_or(content.len() as u64);
     let modified_epoch_ms = meta
         .and_then(|m| m.modified().ok())
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
@@ -804,10 +825,7 @@ fn is_path_within_allowed_backup_dirs(candidate: &Path, paths: &DesktopPaths) ->
         return false;
     }
 
-    let allowed_roots = [
-        paths.history_dir.clone(),
-        paths.install_dir.join("backups"),
-    ];
+    let allowed_roots = [paths.history_dir.clone(), paths.install_dir.join("backups")];
     for root in &allowed_roots {
         if let Ok(canon_root) = fs::canonicalize(root) {
             if canon_file.starts_with(&canon_root) {
@@ -911,7 +929,10 @@ if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
 
         let selected = run_hidden_powershell_sta(
             PS_SCRIPT,
-            &[("INKED_DLG_TITLE", &desc), ("INKED_DLG_INIT_DIR", &start_dir)],
+            &[
+                ("INKED_DLG_TITLE", &desc),
+                ("INKED_DLG_INIT_DIR", &start_dir),
+            ],
         )?;
         if selected.is_empty() {
             return Ok(None);
@@ -1309,8 +1330,8 @@ if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
             .file_name()
             .map(|f| f.to_string_lossy().to_string())
             .unwrap_or_else(|| "imported.doc".to_string());
-        let bytes = fs::read(&path)
-            .map_err(|e| format!("Failed to read selected document file: {}", e))?;
+        let bytes =
+            fs::read(&path).map_err(|e| format!("Failed to read selected document file: {}", e))?;
         log_studio_event(
             &paths,
             "INFO",
@@ -1403,7 +1424,7 @@ pub fn run() {
         "INFO",
         "startup",
         &format!(
-            "Inked v1.0.0 started (install_dir={}, data_dir={})",
+            "Inked v1.5.0 started (install_dir={}, data_dir={})",
             startup_paths.install_dir.to_string_lossy(),
             startup_paths.data_dir.to_string_lossy()
         ),
@@ -1510,7 +1531,8 @@ mod tests {
 
     #[test]
     fn test_desktop_data_dirs_and_logs() {
-        let temp_root = std::env::temp_dir().join(format!("inked_paths_test_{}", std::process::id()));
+        let temp_root =
+            std::env::temp_dir().join(format!("inked_paths_test_{}", std::process::id()));
         let data_root = temp_root.join("InkedData");
         let paths = build_desktop_paths_for_root(temp_root.clone(), data_root.clone(), false);
 
@@ -1561,7 +1583,8 @@ mod tests {
 
     #[test]
     fn test_auto_backup_pruning_keeps_last_5_and_preserves_manual() {
-        let temp_dir = std::env::temp_dir().join(format!("inked_prune_test_{}", std::process::id()));
+        let temp_dir =
+            std::env::temp_dir().join(format!("inked_prune_test_{}", std::process::id()));
         let _ = fs::remove_dir_all(&temp_dir);
         fs::create_dir_all(&temp_dir).unwrap();
 
@@ -1602,7 +1625,10 @@ mod tests {
             .filter(|n| n.starts_with("other-book_"))
             .count();
 
-        assert_eq!(my_auto_count, 5, "Should keep only last 5 auto-backups per project");
+        assert_eq!(
+            my_auto_count, 5,
+            "Should keep only last 5 auto-backups per project"
+        );
         assert_eq!(my_manual_count, 2, "Must preserve all manual saves");
         assert_eq!(other_count, 1, "Must not prune other projects' backups");
 

@@ -905,9 +905,10 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
     .book-page {
       width: ${activeTrim.widthPx}px;
       height: ${activeTrim.heightPx}px;
+      max-height: ${activeTrim.heightPx}px;
       background: ${activePaperTheme.pageBg};
       color: ${activePaperTheme.text};
-      padding: 40px 48px 40px 96px;
+      padding: 40px 48px 40px 72px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
       border: 1px solid ${activePaperTheme.border};
       border-radius: 2px;
@@ -930,13 +931,15 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
     .page-top-content {
       width: 100%;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      overflow: visible;
+      overflow: hidden;
     }
     .page-stage {
       position: relative;
       flex: 1;
+      min-height: 0;
       overflow: visible;
     }
     .prose-layer {
@@ -956,11 +959,12 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
       display: block;
     }
     .warped-para {
-      margin: 0 0 0.28em 0;
+      margin: 0;
+      padding: 2px 0;
       text-indent: 0 !important;
     }
     .warped-para.spaced-para {
-      margin-bottom: 0.75em;
+      margin-bottom: 4px;
     }
     .warped-para.monologue-para {
       font-style: italic;
@@ -999,11 +1003,12 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
       .book-page {
         width: ${activeTrim.widthPx}px !important;
         height: ${activeTrim.heightPx}px !important;
+        max-height: ${activeTrim.heightPx}px !important;
         margin: 0 !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        padding: 40px 48px 40px 96px !important;
+        padding: 40px 48px 40px 72px !important;
         background: ${activePaperTheme.pageBg} !important;
         color: ${activePaperTheme.text} !important;
         overflow: hidden !important;
@@ -1011,6 +1016,10 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
         break-after: page !important;
         page-break-inside: avoid !important;
         page-break-after: always !important;
+      }
+      .page-top-content {
+        min-height: 0 !important;
+        overflow: hidden !important;
       }
       .book-page:last-child {
         break-after: auto !important;
@@ -1123,35 +1132,41 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
     }
     .running-header {
       text-align: center;
-      font-size: 7.5pt;
+      font-size: 10px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: #78716c;
       border-bottom: 1px solid #e7e5e4;
-      padding-bottom: 6pt;
-      margin-bottom: 20pt;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      flex-shrink: 0;
     }
     .chapter-opener {
       text-align: center;
-      margin-bottom: 20pt;
+      padding-top: 8px;
+      margin-bottom: 24px;
     }
     .act-kicker {
-      font-size: 8.5pt;
+      font-size: 10px;
       letter-spacing: 0.25em;
       text-transform: uppercase;
       color: #78716c;
+      margin-bottom: 4px;
     }
     .chapter-title {
-      font-size: 16pt;
-      margin: 6pt 0 10pt 0;
+      font-size: 18px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      margin: 2px 0 0 0;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
     .chapter-rule {
-      width: 36px;
+      width: 32px;
       height: 1px;
       background: #a8a29e;
-      margin: 0 auto;
+      margin: 8px auto 0 auto;
     }
     .chapter-body {
       width: 100%;
@@ -1159,14 +1174,16 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
       word-break: break-word;
     }
     p {
-      margin: 0 0 0.28em 0;
+      margin: 0;
+      padding: 2px 0;
       text-align: left;
+      white-space: pre-wrap;
       overflow-wrap: anywhere;
       word-break: break-word;
-      hyphens: auto;
+      hyphens: none;
     }
     .indented-para {
-      text-indent: 1.6em;
+      text-indent: 28px;
     }
     .first-para-no-indent,
     .continuation-para {
@@ -1174,10 +1191,11 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
     }
     .slice-split-bottom {
       margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
     }
     .spaced-para {
       text-indent: 0;
-      margin-bottom: 0.75em;
+      margin-bottom: 4px;
     }
     .drop-cap-para {
       text-indent: 0;
@@ -2270,7 +2288,7 @@ export const BookExportModal: React.FC<BookExportModalProps> = ({
                       <div
                         key={`${page.chapterId}-${page.pageNumber}`}
                         data-paper-sheet="true"
-                        className="relative shadow-2xl py-10 pl-24 pr-12 flex flex-col justify-between overflow-hidden break-words border"
+                        className="relative shadow-2xl py-10 pl-[72px] pr-[48px] flex flex-col justify-between overflow-hidden break-words border"
                         style={{
                           width: `${trimSpec.widthPx}px`,
                           height: `${trimSpec.heightPx}px`,

@@ -1,4 +1,4 @@
-# Inked v1.0.0 — Novel Writing & Manuscript Studio
+# Inked v1.5.0 — Novel Writing & Manuscript Studio
 
 **Inked** is a fast, local-first desktop novel writing, structural DOM editing, visual plotting, and book publishing studio built with **Tauri v2 (Rust)**, **React 19**, **TypeScript**, and **Tailwind CSS**.
 
@@ -59,8 +59,8 @@ For a deep dive into every algorithm, problem statement, and architectural decis
 Inked/
 ├── app/                       # Application source code (React, TypeScript, Tailwind, Tauri v2 Rust)
 ├── release/                   # Standalone Windows installer & portable release packages
-│   ├── Inked-v1.0.0-Setup.exe
-│   └── Inked-v1.0.0-win64-portable.zip
+│   ├── Inked-v1.5.0-Setup.exe
+│   └── Inked-v1.5.0-win64-portable.zip
 ├── INKED_TECHNICAL_BOOK.md    # Complete technical book covering architecture & workflows
 ├── README.md
 ├── SECURITY.md
@@ -99,8 +99,8 @@ npx tauri build --no-bundle
 
 ## Windows Installation
 
-- **Installer (Recommended):** Download [`release/Inked-v1.0.0-Setup.exe`](release/Inked-v1.0.0-Setup.exe) (or from GitHub Releases) and double-click to install per-user (default `%LOCALAPPDATA%\Inked`) with `InkedData\`, Desktop/Start Menu shortcuts, `.ink` file association, and a data-safe uninstaller.
-- **Portable:** Extract [`release/Inked-v1.0.0-win64-portable.zip`](release/Inked-v1.0.0-win64-portable.zip) and run `Inked.exe` directly (optionally run `install_inked_windows.ps1` to register shortcuts and `.ink` associations).
+- **Installer (Recommended):** Download [`release/Inked-v1.5.0-Setup.exe`](release/Inked-v1.5.0-Setup.exe) (or from GitHub Releases) and double-click to install per-user (default `%LOCALAPPDATA%\Inked`) with `InkedData\`, Desktop/Start Menu shortcuts, `.ink` file association, and a data-safe uninstaller.
+- **Portable:** Extract [`release/Inked-v1.5.0-win64-portable.zip`](release/Inked-v1.5.0-win64-portable.zip) and run `Inked.exe` directly (optionally run `install_inked_windows.ps1` to register shortcuts and `.ink` associations).
 
 ## License
 

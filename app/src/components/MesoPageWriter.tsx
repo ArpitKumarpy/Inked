@@ -82,6 +82,7 @@ interface MesoPageWriterProps {
   onClearExternalFocus?: () => void;
   onUpdateConfig: (next: PageLayoutConfig) => void;
   onUpdateScene: (next: SceneNode, immediateHistory?: boolean) => void;
+  onUpdateChapterTitle?: (nextTitle: string) => void;
 }
 
 const PAPER_THEMES: Record<
@@ -654,6 +655,8 @@ const EditableSliceView: React.FC<EditableSliceViewProps> = ({
   }, [
     slice.sliceText,
     slice.sliceKey,
+    slice.block.text,
+    slice.isEndOfBlock,
     hasContourWarp,
     warpSignature,
     lineHeightPx,
@@ -984,6 +987,7 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
   onClearExternalFocus,
   onUpdateConfig,
   onUpdateScene,
+  onUpdateChapterTitle,
 }) => {
   const [layoutMode, setLayoutMode] = useState<'page-stack' | 'spread' | 'continuous'>(
     config.spreadView ? 'spread' : 'page-stack'
@@ -1225,8 +1229,8 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
 
   const pageOuterWidthPx =
     layoutMode === 'continuous' ? 740 : trimSpec.widthPx;
-  const pageHorizontalPadPx =
-    layoutMode === 'spread' && config.showBindingGutter ? 120 : 144;
+  // Unified 120px horizontal padding across 1-page and 2-page spread so text and images match export 1:1
+  const pageHorizontalPadPx = 120;
   const pageContentWidthPx = Math.max(
     240,
     pageOuterWidthPx - pageHorizontalPadPx
@@ -1236,6 +1240,8 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
   const activeFontCss = `${config.fontSizePx || 16}px ${
     (BOOK_FONT_STACKS[config.fontFamily] || BOOK_FONT_STACKS.serif).cssStack
   }`;
+
+  const isChapterOpenerScene = chapter.scenes[0]?.id === scene.id;
 
   const pages: VirtualPage[] =
     layoutMode === 'continuous'
@@ -1257,7 +1263,8 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
           activeLineHeightPx,
           pageContentWidthPx,
           config.firstLineIndent,
-          activeFontCss
+          activeFontCss,
+          isChapterOpenerScene ? 3 : 0
         );
 
   // Typewriter Vertical Centering Effect when enabled
@@ -1284,12 +1291,14 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
       return;
     }
 
-    // Find which slice contains `globalOffset`
+    // Find which slice contains `globalOffset` (at a slice boundary, advance to the next slice)
     let chosenSlice =
       matchingSlices.find(
         (s) =>
           pendingFocus.globalOffset >= s.startChar &&
-          pendingFocus.globalOffset <= s.endChar
+          (s.isEndOfBlock
+            ? pendingFocus.globalOffset <= s.endChar
+            : pendingFocus.globalOffset < s.endChar)
       ) || matchingSlices[matchingSlices.length - 1];
 
     const el = sliceRefs.current[chosenSlice.sliceKey];
@@ -4459,10 +4468,8 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
               const isVerso = page.side === 'verso';
               const horizontalPadding =
                 layoutMode === 'spread' && config.showBindingGutter
-                  ? isVerso
-                    ? 'pl-16 pr-14'
-                    : 'pl-16 pr-14'
-                  : 'pl-24 pr-12';
+                  ? 'pl-16 pr-14'
+                  : 'pl-[72px] pr-[48px]';
 
               const pageAttachments = sceneAttachments
                 .map((a, idx) => ({ a, idx }))
@@ -4519,8 +4526,8 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
                     />
                   )}
 
-                  {/* Top Running Header + Page Body (overflow-visible so bleeding images clip at the physical paper sheet edge) */}
-                  <div className="flex-1 overflow-visible flex flex-col">
+                  {/* Top Running Header + Page Body (min-h-0 keeps the page footer pinned and never pushed off-sheet) */}
+                  <div className="flex-1 min-h-0 overflow-visible flex flex-col">
                     {config.showRunningHeaders && (
                       <div
                         className={`select-none flex items-center justify-between text-[10px] uppercase tracking-[0.22em] border-b pb-2 mb-5 font-serif shrink-0 ${themeSpec.headerClasses}`}
@@ -4561,33 +4568,38 @@ export const MesoPageWriter: React.FC<MesoPageWriterProps> = ({
                         </div>
                       ))}
 
-                      {/* LAYER 2 (z-10): PROSE TEXT LAYER (Chapter Title + Contour-Warped Paragraph Slices) */}
+                      {/* LAYER 2 (z-10): PROSE TEXT LAYER (Chapter Title Opener + Contour-Warped Paragraph Slices) */}
                       <div className="relative z-10">
-                        {/* Editable Chapter & Scene Title on Page 1 */}
-                        {page.pageNumber === 1 && (
-                          <div className="text-center mb-5">
+                        {/* Print-Accurate Chapter Opener on Page 1 of Chapter (Scene titles remain in Manuscript Tree only) */}
+                        {page.pageNumber === 1 && isChapterOpenerScene && (
+                          <div className="text-center mb-6 pt-2">
+                            {config.showActLabels && (
+                              <div
+                                className={`text-[10px] uppercase tracking-[0.25em] font-mono mb-1 ${
+                                  paperDark ? 'text-zinc-500' : 'text-stone-500'
+                                }`}
+                              >
+                                Act {chapter.act}
+                              </div>
+                            )}
+                            {onUpdateChapterTitle ? (
+                              <input
+                                type="text"
+                                value={chapter.title}
+                                onChange={(e) =>
+                                  onUpdateChapterTitle(e.target.value)
+                                }
+                                className={`w-full text-center bg-transparent text-lg font-serif font-bold uppercase tracking-wide mt-0.5 focus:outline-none border-b border-transparent focus:border-indigo-500 ${themeSpec.titleClasses}`}
+                              />
+                            ) : (
+                              <h2
+                                className={`text-lg font-serif font-bold uppercase tracking-wide mt-0.5 ${themeSpec.titleClasses}`}
+                              >
+                                {chapter.title}
+                              </h2>
+                            )}
                             <div
-                              className={`text-[10px] uppercase tracking-[0.25em] font-mono ${
-                                paperDark ? 'text-zinc-500' : 'text-stone-500'
-                              }`}
-                            >
-                              {config.showActLabels
-                                ? `${chapter.title} · Act ${chapter.act}`
-                                : chapter.title}
-                            </div>
-                            <input
-                              type="text"
-                              value={scene.title}
-                              onChange={(e) =>
-                                onUpdateScene(
-                                  { ...scene, title: e.target.value },
-                                  false
-                                )
-                              }
-                              className={`w-full text-center bg-transparent text-lg font-serif font-bold mt-0.5 focus:outline-none border-b border-transparent focus:border-indigo-500 ${themeSpec.titleClasses}`}
-                            />
-                            <div
-                              className={`w-12 h-px mx-auto mt-2 ${themeSpec.ruleClasses}`}
+                              className={`w-8 h-px mx-auto mt-2 ${themeSpec.ruleClasses}`}
                             />
                           </div>
                         )}

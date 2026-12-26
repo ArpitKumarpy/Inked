@@ -1,14 +1,14 @@
-# Inked v1.0.0 — The Complete Engineering & Architecture Book
+# Inked v1.5.0 — The Complete Engineering & Architecture Book
 
 **A Comprehensive Technical Guide to the Problem Statements, Foundational Concepts, Engineering "Whys", Workflows, and Implementation Methods Behind Inked Novel Studio**
 
-*Version 1.0.0 · Local-First Desktop Novel Production Studio (Tauri v2 · Rust · React 19 · TypeScript · Vite)*
+*Version 1.5.0 · Local-First Desktop Novel Production Studio (Tauri v2 · Rust · React 19 · TypeScript · Vite)*
 
 ---
 
 ## Preface: How to Read This Book
 
-This book is both an **architectural reference** and a **conceptual explainer** for **Inked v1.0.0**. Rather than listing features in isolation, every chapter answers three questions:
+This book is both an **architectural reference** and a **conceptual explainer** for **Inked v1.5.0**. Rather than listing features in isolation, every chapter answers three questions:
 
 1. **What problem were we solving?** — the concrete failure mode in existing tools or earlier prototypes.
 2. **What underlying concept did we apply, and *why* did we choose it over alternatives?** — the systems-engineering, UI, and data-modeling trade-offs behind every technology and algorithm.
@@ -49,7 +49,7 @@ When writing a full-length novel in a traditional word processor, seven concrete
 | **P4** | **Data Loss & Cloud Lock-In** | Cloud tools require accounts and internet access; browser apps hit the 5 MB `localStorage` ceiling; abrupt crashes corrupt partially written files. | Inked is **100% local-first**. On desktop it performs atomic writes (`.tmp` → `sync_all` → `rename`) into `<InstallDir>\InkedData\`, runs 15-minute physical backups, auto-flushes on window close, and falls back cleanly to IndexedDB in browser mode. |
 | **P5** | **Heavy Runtime Overhead on Modest Hardware** | Electron apps ship an entire Chromium copy and can consume 500 MB–1 GB+ RAM on large manuscripts. | Inked targets **8 GB RAM / GTX 1650-class laptops** using **Tauri v2 (Rust + native OS WebView2)**, a bounded 15-step undo stack, and `±4` page DOM virtualization. |
 | **P6** | **Broken Publishing & Import Pipelines** | Exporting real `.epub` or `.docx` files usually requires external converters (Calibre, Pandoc) or paid software; importing `.docx` often pollutes prose with guessed metadata. | Inked ships **zero-dependency native CRC32 + PKZIP generators** in TypeScript for `.epub` 3.0 and `.docx`, plus a clean **Raw Document Importer** that imports `.docx`/`.doc`/`.txt`/`.md`/`.rtf` strictly as plain narration paragraphs. |
-| **P7** | **Localhost Prototype vs. Real Installable Software** | Web apps running on `localhost` lack real OS filesystem folders for saves/logs/history and cannot be installed cleanly with file associations and custom save paths. | Inked ships as a native Windows desktop app (`Inked.exe`) and standalone GUI installer (`Inked-v1.0.0-Setup.exe`) that initializes `<InstallDir>\InkedData\{saves, history, logs, exports}`, registers `.ink` files, and lets users choose custom save/storage locations anywhere. |
+| **P7** | **Localhost Prototype vs. Real Installable Software** | Web apps running on `localhost` lack real OS filesystem folders for saves/logs/history and cannot be installed cleanly with file associations and custom save paths. | Inked ships as a native Windows desktop app (`Inked.exe`) and standalone GUI installer (`Inked-v1.5.0-Setup.exe`) that initializes `<InstallDir>\InkedData\{saves, history, logs, exports}`, registers `.ink` files, and lets users choose custom save/storage locations anywhere. |
 
 ---
 
@@ -122,7 +122,7 @@ flowchart TD
 | `src/components/CheckpointsModal.tsx` | 4-tab safety center: Project Checkpoints, Physical Disk History (`InkedData/history/*.ink`), block-by-block Scene Diff Viewer, and Desktop Storage & Activity Logs viewer. |
 | `src/components/GlobalSearchModal.tsx` | Deduplicated Omni-Search (`Ctrl+P`/`Ctrl+K`) and undoable Find & Replace (`Ctrl+F`) across scenes, paragraphs, canvas cards, and codex entries. |
 | `src-tauri/src/lib.rs` | Rust desktop backend: `<InstallDir>\InkedData\` path resolver, real NTFS write probe, atomic file I/O, desktop library & settings JSON storage, daily log writer/reader, physical backup manager, Windows file/folder dialogs, and `analyze_novel_dom`. |
-| `installer/inked_setup.rs` & `installer/installer.rc` | Native Windows GUI Setup executable (`Inked-v1.0.0-Setup.exe`) with icon/version resources, folder picker, `InkedData` initializer, `.ink` Registry association, shortcuts, and safe uninstaller. |
+| `installer/inked_setup.rs` & `installer/installer.rc` | Native Windows GUI Setup executable (`Inked-v1.5.0-Setup.exe`) with icon/version resources, folder picker, `InkedData` initializer, `.ink` Registry association, shortcuts, and safe uninstaller. |
 | `tests/novel_studio.test.mjs` | Automated Node.js test suite (8 test suites) compiling TypeScript modules on the fly via `ts.transpileModule`. |
 
 ---
@@ -335,12 +335,12 @@ flowchart LR
 
 ## Chapter 10: Windows Installer Engineering, Packaging & Verification
 
-### 10.1 Why a Per-User Native GUI Installer (`Inked-v1.0.0-Setup.exe`)?
+### 10.1 Why a Per-User Native GUI Installer (`Inked-v1.5.0-Setup.exe`)?
 
 - **Why Per-User (`%LOCALAPPDATA%\Inked`) Instead of `C:\Program Files\Inked`?**
   On Windows, `C:\Program Files` is write-protected by User Account Control (UAC). Installing into `Program Files` would either require Admin prompts or prevent Inked from keeping its default `InkedData\` folder inside the installed directory. Installing per-user into `%LOCALAPPDATA%\Inked` (or any user-chosen writable folder) requires **zero Admin privileges** and allows `<InstallDir>\InkedData\` to work out of the box—the exact same pattern used by VS Code and Discord.
 - **Why Build `installer/inked_setup.rs` in Pure Rust?**
-  - **Self-Contained & Offline:** Embeds `Inked.exe`, `icon.ico`, and `README.md` via `include_bytes!`, links icon & version metadata via Windows SDK `rc.exe` (`installer/installer.rc`), and compiles with `#![windows_subsystem = "windows"]` so double-clicking `Inked-v1.0.0-Setup.exe` never flashes a console window.
+  - **Self-Contained & Offline:** Embeds `Inked.exe`, `icon.ico`, and `README.md` via `include_bytes!`, links icon & version metadata via Windows SDK `rc.exe` (`installer/installer.rc`), and compiles with `#![windows_subsystem = "windows"]` so double-clicking `Inked-v1.5.0-Setup.exe` never flashes a console window.
   - **Safe PowerShell Execution (`-File` temp `.ps1`):** Running the WinForms Setup Wizard via a short-lived temp `.ps1` file avoids Windows command-line quote-escaping bugs.
   - **Data-Safe Uninstallation:** Registers Inked in **Windows Settings → Installed Apps** (`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Inked`), registers `.ink` file associations (`HKCU\Software\Classes`), creates Desktop + Start Menu shortcuts, and generates `Uninstall-Inked.ps1` which removes binaries/shortcuts/registry keys while **preserving `<InstallDir>\InkedData\`** so an uninstall or upgrade never deletes an author's writing.
   - **Silent CLI Support (`--silent --dir <path> --no-launch`):** Enables automated end-to-end installation verification during every build.
@@ -366,9 +366,9 @@ Instead of relying on manual clicking alone, Inked validates every release acros
 3. **Rust Native Backend Suite (`cargo test --manifest-path app/src-tauri/Cargo.toml`, 9/9 passing):**
    - Verifies `sanitize_slug`, `is_valid_ink_json`, `analyze_novel_dom`, `atomic_write_file`, `atomic_write_bytes`, `test_desktop_data_dirs_and_logs`, `test_safe_export_extension_allowlist`, `test_backup_path_traversal_blocked`, and `test_auto_backup_pruning_keeps_last_5_and_preserves_manual`.
 4. **Build, Binary Privacy Audit & ZIP Integrity Gate:**
-   - `npx tauri build --no-bundle` with `[profile.release]` (`strip = true`, `lto = "thin"`, `codegen-units = 1`) and `RUSTFLAGS="--remap-path-prefix=..."` so compiled binaries contain zero developer usernames or local workspace paths (`arpit: 0`, `proj: 0`).
-   - `rc.exe` + `rustc -O -C strip=symbols -C lto=thin --remap-path-prefix=...` compilation of `release/Inked-v1.0.0-Setup.exe` (with `.pdb` debug symbols discarded).
-   - Python `zipfile.ZipFile.testzip() == None` verification on `release/Inked-v1.0.0-win64-portable.zip`.
+   - `npx tauri build --no-bundle` with `[profile.release]` (`strip = true`, `lto = "thin"`, `codegen-units = 1`) and `RUSTFLAGS="--remap-path-prefix=..."` so compiled binaries contain zero developer usernames or local workspace paths (0 username or local workspace path matches).
+   - `rc.exe` + `rustc -O -C strip=symbols -C lto=thin --remap-path-prefix=...` compilation of `release/Inked-v1.5.0-Setup.exe` (with `.pdb` debug symbols discarded).
+   - Python `zipfile.ZipFile.testzip() == None` verification on `release/Inked-v1.5.0-win64-portable.zip`.
 
 ---
 
@@ -394,7 +394,7 @@ Instead of relying on manual clicking alone, Inked validates every release acros
 - **Desktop Power-User Shortcuts:** Added `Ctrl+\` (toggle Left Manuscript Sidebar), `Ctrl+Shift+\` (toggle Right Studio Inspector), and `Ctrl+/` (2-column Keyboard Shortcuts quick reference modal).
 
 ### 11.4 Production Repository Layout & Security Hardening
-- **Clean Two-Folder Repository Layout:** Separated source code (`app/`), standalone Windows deliverables (`release/Inked-v1.0.0-Setup.exe` and `release/Inked-v1.0.0-win64-portable.zip`), and documentation (`INKED_TECHNICAL_BOOK.md`, `README.md`, `SECURITY.md`, `LICENSE`) at the repository root.
+- **Clean Two-Folder Repository Layout:** Separated source code (`app/`), standalone Windows deliverables (`release/Inked-v1.5.0-Setup.exe` and `release/Inked-v1.5.0-win64-portable.zip`), and documentation (`INKED_TECHNICAL_BOOK.md`, `README.md`, `SECURITY.md`, `LICENSE`) at the repository root.
 - **Zero-AI, Local-First Security Posture:** Strict CSP, atomic disk writes, path-confined backup reads (`test_backup_path_traversal_blocked`), export extension allowlists, SVG/JS image XSS sanitization, ZIP bomb decompression limits, and stripped/path-remapped release binaries containing zero local machine paths.
 
 ---
@@ -410,6 +410,6 @@ Instead of relying on manual clicking alone, Inked validates every release acros
 | **Session Goal / Sprint timer drift & project bleed** | Shared baseline across projects and interval-only countdown drifted when tab/window paused. | Introduced synchronous `computeDraftWords()`, per-project `sessionBaselinesByProject`, persisted custom goals, and wall-clock `sprintEndsAtMsRef`. |
 | **Story Bible vs. Whiteboard Canvas duplication** | Two parallel editors mutated separate arrays with overlapping character/location metadata. | Unified both views inside `BookVisualMapper.tsx` via `syncCanvasNodesWithBible` with instant Canvas/Directory switching and expandable long-note cards. |
 | **First-launch library race on desktop** | `useState` initializer called `saveProjectsLibraryToIDB(seeded)` before async `load_desktop_library` finished. | Removed side-effect write from synchronous initializer so `load_desktop_library` hydrates first on desktop startup without being overwritten. |
-| **Writable `InkedData` inside installed folder on Windows** | Installing into `C:\Program Files` blocks non-admin writes; hardcoded `F:\novels` broke on other PCs. | Built per-user `Inked-v1.0.0-Setup.exe` defaulting to `%LOCALAPPDATA%\Inked`, added real NTFS write probing (`probe_dir_writable`), eliminated hardcoded `F:\` paths, and added native Browse/Storage Relocation dialogs. |
+| **Writable `InkedData` inside installed folder on Windows** | Installing into `C:\Program Files` blocks non-admin writes; hardcoded `F:\novels` broke on other PCs. | Built per-user `Inked-v1.5.0-Setup.exe` defaulting to `%LOCALAPPDATA%\Inked`, added real NTFS write probing (`probe_dir_writable`), eliminated hardcoded `F:\` paths, and added native Browse/Storage Relocation dialogs. |
 | **Writing workspace clipping on narrower desktop screens** | `overflow-y-auto` hid horizontal overflow, flex ancestors lacked `min-h-0 min-w-0`, and `flex-wrap` broke 2-page spreads. | Enforced `min-h-0 min-w-0` across all layout containers, switched to `overflow-auto` with `w-fit min-w-full` + `flex-nowrap` spreads, and added `50%–150%` + `Fit Width` page zoom with zoom-scaled image dragging. |
-| **Build-machine path leakage in release `.exe` binaries** | Default Cargo/rustc panic strings and debug info embed local workspace and user profile paths. | Enabled `[profile.release]` symbol stripping + thin LTO and `--remap-path-prefix` for both `Inked.exe` and `Inked-v1.0.0-Setup.exe`, verified with an automated binary PII scan (`arpit: 0`, `proj: 0`). |
+| **Build-machine path leakage in release `.exe` binaries** | Default Cargo/rustc panic strings and debug info embed local workspace and user profile paths. | Enabled `[profile.release]` symbol stripping + thin LTO and `--remap-path-prefix` for both `Inked.exe` and `Inked-v1.5.0-Setup.exe`, verified with an automated binary PII scan (0 username or local workspace path matches). |

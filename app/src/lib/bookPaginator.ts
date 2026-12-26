@@ -13,6 +13,7 @@ import {
 } from '../types/novel';
 import {
   layoutSliceLinesWithContourWrap,
+  measureTextWidthInFont,
   WarpedLineSegment,
 } from './imageContourEngine';
 
@@ -37,8 +38,8 @@ export const TRIM_SPECS: Record<TrimSizeId, TrimSpecDefinition> = {
     widthIn: '6in',
     heightIn: '9in',
     marginIn: '0.75in 0.65in 0.8in 0.85in',
-    maxLinesPerPage: 19,
-    charsPerLine: 52,
+    maxLinesPerPage: 20,
+    charsPerLine: 54,
   },
   '5.5x8.5': {
     label: '5.5" × 8.5" (Fiction Digest)',
@@ -48,8 +49,8 @@ export const TRIM_SPECS: Record<TrimSizeId, TrimSpecDefinition> = {
     widthIn: '5.5in',
     heightIn: '8.5in',
     marginIn: '0.7in 0.6in 0.75in 0.75in',
-    maxLinesPerPage: 17,
-    charsPerLine: 46,
+    maxLinesPerPage: 18,
+    charsPerLine: 49,
   },
   a5: {
     label: 'A5 (148 × 210 mm)',
@@ -59,8 +60,8 @@ export const TRIM_SPECS: Record<TrimSizeId, TrimSpecDefinition> = {
     widthIn: '148mm',
     heightIn: '210mm',
     marginIn: '18mm 15mm 20mm 20mm',
-    maxLinesPerPage: 18,
-    charsPerLine: 48,
+    maxLinesPerPage: 19,
+    charsPerLine: 50,
   },
   '8.5x11': {
     label: '8.5" × 11" (MS Word / Manuscript)',
@@ -70,8 +71,8 @@ export const TRIM_SPECS: Record<TrimSizeId, TrimSpecDefinition> = {
     widthIn: '8.5in',
     heightIn: '11in',
     marginIn: '1in 1in 1in 1in',
-    maxLinesPerPage: 23,
-    charsPerLine: 68,
+    maxLinesPerPage: 24,
+    charsPerLine: 72,
   },
 };
 
@@ -245,8 +246,6 @@ export function computeScaledPaginationParams(
 
   const isContinuous =
     !options.forceSinglePageFormat && Boolean(options.continuousMode);
-  const isSpread =
-    !options.forceSinglePageFormat && Boolean(options.spreadMode);
 
   const scaledMaxLinesPerPage = isContinuous
     ? 9999
@@ -260,8 +259,9 @@ export function computeScaledPaginationParams(
   );
 
   const pageOuterWidthPx = isContinuous ? 740 : trimSpec.widthPx;
-  const pageHorizontalPadPx =
-    isSpread && config.showBindingGutter ? 120 : 144;
+  // Unified 120px horizontal padding across 1-page, 2-page spread, preview, and print/HTML export
+  // so text wrapping and image coordinates stay 1:1 across every view and trim size.
+  const pageHorizontalPadPx = 120;
   const pageContentWidthPx = Math.max(
     240,
     pageOuterWidthPx - pageHorizontalPadPx
@@ -354,10 +354,71 @@ export function detectSceneBreakGlyph(
  */
 export function computeVisualLines(
   text: string,
-  charsPerLine: number
+  charsPerLine: number,
+  maxWidthPx?: number,
+  fontCss?: string,
+  firstLineIndentPx = 0
 ): { start: number; end: number }[] {
   if (text.length === 0) {
     return [{ start: 0, end: 0 }];
+  }
+
+  // Browser pixel-accurate wrapping using Canvas text metrics so proportional fonts
+  // and first-line indents wrap identically to the rendered page!
+  if (
+    typeof document !== 'undefined' &&
+    fontCss &&
+    maxWidthPx &&
+    maxWidthPx > 60
+  ) {
+    const lines: { start: number; end: number }[] = [];
+    const fallbackPxPerChar = maxWidthPx / Math.max(20, charsPerLine);
+    let lineStart = 0;
+    let lineIdx = 0;
+
+    while (lineStart < text.length) {
+      const targetW = Math.max(
+        60,
+        maxWidthPx - (lineIdx === 0 ? firstLineIndentPx : 0) - 4
+      );
+      let i = lineStart;
+      let lastSpaceAfter = -1;
+      let hitBreak = false;
+
+      while (i < text.length) {
+        if (text[i] === '\n') {
+          lines.push({ start: lineStart, end: i + 1 });
+          lineStart = i + 1;
+          lineIdx++;
+          hitBreak = true;
+          break;
+        }
+        if (text[i] === ' ' || text[i] === '\t') {
+          lastSpaceAfter = i + 1;
+        }
+        const candidate = text
+          .slice(lineStart, i + 1)
+          .replace(/(\*\*|__|~~|\^\^|\*)/g, '');
+        const w = measureTextWidthInFont(candidate, fontCss, fallbackPxPerChar);
+        if (w > targetW && i > lineStart) {
+          const wrapAt =
+            lastSpaceAfter > lineStart ? lastSpaceAfter : i;
+          lines.push({ start: lineStart, end: wrapAt });
+          lineStart = wrapAt;
+          lineIdx++;
+          hitBreak = true;
+          break;
+        }
+        i++;
+      }
+
+      if (!hitBreak) {
+        lines.push({ start: lineStart, end: text.length });
+        break;
+      }
+    }
+
+    return lines.length > 0 ? lines : [{ start: 0, end: text.length }];
   }
 
   const lines: { start: number; end: number }[] = [];
@@ -456,7 +517,7 @@ export function paginateBlocksIntoFixedPages(
         (block.text.length === 0 && sliceIndex === 0)) &&
       safetyPageHops < 500
     ) {
-      const remainingLinesOnPage = Math.floor(currentMaxLines - usedLines);
+      const remainingLinesOnPage = Math.floor(currentMaxLines - usedLines + 0.15);
       if (remainingLinesOnPage <= 0) {
         pushPage();
         safetyPageHops++;
@@ -535,9 +596,9 @@ export function paginateBlocksIntoFixedPages(
 
         const blockGap =
           isEndOfBlock && block.type === 'epigraph'
-            ? 1.0
+            ? 0.75
             : isEndOfBlock
-            ? 0.35
+            ? 0.15
             : 0;
 
         usedLines += takenWarped.length + blockGap;
@@ -553,9 +614,28 @@ export function paginateBlocksIntoFixedPages(
 
       // Fast path when no 'wrap' or 'top-bottom' attachments are on `activePageNumber`
       const remainingText = block.text.slice(charCursor);
+      const lineIndentPx =
+        isStartOfBlock &&
+        firstLineIndentEnabled &&
+        block.type !== 'epigraph' &&
+        block.type !== 'scene-break' &&
+        !(activePageNumber === 1 && currentSlices.length === 0)
+          ? 28
+          : 0;
+      const effectiveWidthPx =
+        block.type === 'epigraph'
+          ? Math.max(160, contentWidthPx - 48)
+          : contentWidthPx;
+      const blockFontCss =
+        fontCss && (block.type === 'monologue' || block.type === 'epigraph')
+          ? `italic ${fontCss}`
+          : fontCss;
       const visualLines = computeVisualLines(
         remainingText,
-        effectiveCharsPerLine
+        effectiveCharsPerLine,
+        effectiveWidthPx,
+        blockFontCss,
+        lineIndentPx
       );
       const linesToTake = Math.min(remainingLinesOnPage, visualLines.length);
       const relEnd = visualLines[linesToTake - 1].end;
@@ -576,11 +656,17 @@ export function paginateBlocksIntoFixedPages(
         visualLineCount: linesToTake,
       });
 
+      const noteLines =
+        isEndOfBlock && block.note && block.note.trim().length > 0 ? 0.85 : 0;
+      const commentLines =
+        isEndOfBlock && block.inlineComments && block.inlineComments.length > 0
+          ? block.inlineComments.length * 0.75
+          : 0;
       const blockGap =
         isEndOfBlock && (block.type === 'epigraph' || block.type === 'scene-break')
-          ? 1.0
+          ? 0.9
           : isEndOfBlock
-          ? 0.35
+          ? 0.22 + noteLines + commentLines
           : 0;
 
       usedLines += linesToTake + blockGap;
@@ -668,7 +754,7 @@ export function paginateBookChaptersIntoPages(
   const pages: ExportBookPage[] = [];
   const chapterStartPages: Record<string, number> = {};
   let runningPageNumber = options.startPageNumber ?? 1;
-  const reservedFirstLines = options.firstChapterPageReservedLines ?? 5;
+  const reservedFirstLines = options.firstChapterPageReservedLines ?? 3;
 
   chapters.forEach((ch, chIdx) => {
     const chapterBlocks: ParagraphBlock[] = [];

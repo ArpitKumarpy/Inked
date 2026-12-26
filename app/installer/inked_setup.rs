@@ -63,7 +63,7 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Inked v1.0.0 — Install Desktop Novel Studio'
+$form.Text = 'Inked v1.5.0 — Install Desktop Novel Studio'
 $form.Size = New-Object System.Drawing.Size(560, 400)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
@@ -72,7 +72,7 @@ $form.BackColor = [System.Drawing.Color]::FromArgb(24, 24, 27)
 $form.ForeColor = [System.Drawing.Color]::FromArgb(244, 244, 245)
 
 $titleLbl = New-Object System.Windows.Forms.Label
-$titleLbl.Text = 'Inked v1.0.0 — Novel Writing & Manuscript Studio'
+$titleLbl.Text = 'Inked v1.5.0 — Novel Writing & Manuscript Studio'
 $titleLbl.Font = New-Object System.Drawing.Font('Segoe UI', 13, [System.Drawing.FontStyle]::Bold)
 $titleLbl.Location = New-Object System.Drawing.Point(22, 18)
 $titleLbl.Size = New-Object System.Drawing.Size(500, 28)
@@ -219,20 +219,20 @@ if ($form.Tag -eq 'OK' -and -not [string]::IsNullOrWhiteSpace($dirBox.Text)) {
 fn show_error_dialog(msg: &str) {
     const ERR_PS: &str = r#"
 Add-Type -AssemblyName System.Windows.Forms
-[void][System.Windows.Forms.MessageBox]::Show($env:INKED_MSG, 'Inked v1.0.0 Setup Error', 'OK', 'Error')
+[void][System.Windows.Forms.MessageBox]::Show($env:INKED_MSG, 'Inked v1.5.0 Setup Error', 'OK', 'Error')
 "#;
     let _ = run_hidden_powershell(ERR_PS, &[("INKED_MSG", msg)]);
 }
 
 fn show_success_dialog(install_dir: &Path, data_dir: &Path) {
     let msg = format!(
-        "Inked v1.0.0 has been installed cleanly!\n\nInstalled Folder: {}\nDefault Local Data (Saves, History, Logs, Exports): {}",
+        "Inked v1.5.0 has been installed cleanly!\n\nInstalled Folder: {}\nDefault Local Data (Saves, History, Logs, Exports): {}",
         install_dir.to_string_lossy(),
         data_dir.to_string_lossy()
     );
     const OK_PS: &str = r#"
 Add-Type -AssemblyName System.Windows.Forms
-[void][System.Windows.Forms.MessageBox]::Show($env:INKED_MSG, 'Inked v1.0.0 Installation Complete', 'OK', 'Information')
+[void][System.Windows.Forms.MessageBox]::Show($env:INKED_MSG, 'Inked v1.5.0 Installation Complete', 'OK', 'Information')
 "#;
     let _ = run_hidden_powershell(OK_PS, &[("INKED_MSG", &msg)]);
 }
@@ -288,7 +288,7 @@ fn perform_install(opts: &InstallOptions) -> Result<(), String> {
     {
         let _ = writeln!(
             f,
-            "Installed Inked v1.0.0 to {} (Data root: {})",
+            "Installed Inked v1.5.0 to {} (Data root: {})",
             install_dir.to_string_lossy(),
             data_dir.to_string_lossy()
         );
@@ -349,7 +349,7 @@ if ($DoShortcuts) {
     $StartShortcut = $WshShell.CreateShortcut((Join-Path $StartMenuDir 'Programs\Inked Novel Studio.lnk'))
     $StartShortcut.TargetPath = $ExePath
     $StartShortcut.WorkingDirectory = $InstallDir
-    $StartShortcut.Description = 'Inked v1.0.0 — Desktop Novel Writing & Manuscript Studio'
+    $StartShortcut.Description = 'Inked v1.5.0 — Desktop Novel Writing & Manuscript Studio'
     $StartShortcut.IconLocation = $IconPath
     $StartShortcut.Save()
 
@@ -357,7 +357,7 @@ if ($DoShortcuts) {
     $DesktopShortcut = $WshShell.CreateShortcut((Join-Path $DesktopDir 'Inked.lnk'))
     $DesktopShortcut.TargetPath = $ExePath
     $DesktopShortcut.WorkingDirectory = $InstallDir
-    $DesktopShortcut.Description = 'Inked v1.0.0 — Desktop Novel Writing & Manuscript Studio'
+    $DesktopShortcut.Description = 'Inked v1.5.0 — Desktop Novel Writing & Manuscript Studio'
     $DesktopShortcut.IconLocation = $IconPath
     $DesktopShortcut.Save()
 }
@@ -366,7 +366,7 @@ if ($DoUninstallReg) {
     $RegPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Inked'
     New-Item -Path $RegPath -Force | Out-Null
     Set-ItemProperty -Path $RegPath -Name 'DisplayName' -Value 'Inked Novel Studio'
-    Set-ItemProperty -Path $RegPath -Name 'DisplayVersion' -Value '1.0.0'
+    Set-ItemProperty -Path $RegPath -Name 'DisplayVersion' -Value '1.5.0'
     Set-ItemProperty -Path $RegPath -Name 'Publisher' -Value 'Inked Studio'
     Set-ItemProperty -Path $RegPath -Name 'DisplayIcon' -Value $IconPath
     Set-ItemProperty -Path $RegPath -Name 'InstallLocation' -Value $InstallDir
